@@ -1,9 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:mgo_client/widget/ProfilePage.dart';
+import 'package:mgo_client/widget/SignInPage.dart';
+import 'package:mgo_client/widget/SignupPage.dart';
 
 import 'MainPage.dart';
 
-class MgoApp extends StatelessWidget {
+class MgoApp extends StatefulWidget {
   const MgoApp({super.key});
+
+  @override
+  State<MgoApp> createState() => _MgoAppState();
+}
+
+class _MgoAppState extends State<MgoApp> {
+  bool isLogin = false;
 
   @override
   Widget build(BuildContext context) {
@@ -13,39 +23,13 @@ class MgoApp extends StatelessWidget {
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
       ),
-      home: const MainPage(),
-    );
-  }
-}
-
-class TestWidget extends StatelessWidget {
-  const TestWidget({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      home: DefaultTabController(
-        length: 3, // 标签页数量
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text('Flutter TabBar Example'),
-            bottom: TabBar(
-              tabs: [
-                Tab(text: 'Tab 1'),
-                Tab(text: 'Tab 2'),
-                Tab(text: 'Tab 3'),
-              ],
-            ),
-          ),
-          body: TabBarView(
-            children: [
-              Center(child: Text('Content for Tab 1')),
-              Center(child: Text('Content for Tab 2')),
-              Center(child: Text('Content for Tab 3')),
-            ],
-          ),
-        ),
-      ),
+      routes: {
+        '/sign_in_page': (context) => SignInPage(),
+        '/sign_up_page': (context) => SignUpPage(),
+        '/main_page': (context) => MainPage(),
+        '/profile_page': (context) => ProfilePage(),
+      },
+      home: isLogin ? MainPage() : SignInPage(),
     );
   }
 }

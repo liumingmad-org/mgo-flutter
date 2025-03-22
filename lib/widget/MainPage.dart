@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 
 class MainPage extends StatefulWidget {
@@ -10,26 +12,56 @@ class MainPage extends StatefulWidget {
 class _MyHomePageState extends State<MainPage> {
   var _selectedIndex = 0;
   final List<Widget> _pages = [
-    Center(child: Text('Home Page', style: TextStyle(fontSize: 24))),
+    Center(child: Text('Room List Page', style: TextStyle(fontSize: 24))),
     Center(child: Text('Game Request Page', style: TextStyle(fontSize: 24))),
-    Center(child: Text('Profile Page', style: TextStyle(fontSize: 24))),
+    Center(child: Text('Settings Page', style: TextStyle(fontSize: 24))),
   ];
 
   void _onItemTapped(int index) {
-    setState((){});
+    setState(() {});
     _selectedIndex = index;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('mgo')),
+      appBar: AppBar(
+        leadingWidth: 100,
+        leading: Builder(
+          builder: (BuildContext context) {
+            return InkWell(
+              onTap: () {
+                log('Row 被点击了');
+              },
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.account_tree_outlined),
+                    onPressed: null,
+                    tooltip:
+                        MaterialLocalizations.of(context).openAppDrawerTooltip,
+                  ),
+                  SizedBox(width: 3),
+                  Expanded(
+                    child: Text(
+                      'name01234567899999999999999911111',
+                      overflow: TextOverflow.ellipsis, // 超出部分显示省略号
+                      softWrap: false, // 禁止换行，确保文本只在一行显示
+                      style: TextStyle(fontSize: 18),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
       body: _pages[_selectedIndex], //
       bottomNavigationBar: BottomNavigationBar(
         items: [
           BottomNavigationBarItem(
             icon: Icon(Icons.favorite_border),
-            label: 'Home',
+            label: 'Room',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.ac_unit_sharp),
@@ -37,7 +69,7 @@ class _MyHomePageState extends State<MainPage> {
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.safety_check),
-            label: 'Profile',
+            label: 'Settings',
           ),
         ],
         currentIndex: _selectedIndex, // 当前选中的索引
