@@ -2,6 +2,9 @@ import 'dart:developer';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:mgo_client/http/api_service.dart';
+import 'package:mgo_client/http/dio_client.dart';
+import 'package:mgo_client/models/user.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -11,9 +14,28 @@ class SignUpPage extends StatefulWidget {
 }
 
 class _SignUpPageState extends State<SignUpPage> {
+  late ApiService apiService;
+  User? user;
+
+  @override
+  void initState() {
+    super.initState();
+    apiService = ApiService(DioClient.dio);
+  }
+
+  Future<void> signUp(User user) async {
+    try {
+      final resp = await apiService.createUser(user);
+      log(resp.name);
+    } catch (e) {
+      log('Error fetching user: $e');
+    }
+  }
+
   // 创建 TextEditingController 用于控制用户名和密码输入框
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
 
   // 用于表单验证
   final _formKey = GlobalKey<FormState>();
@@ -24,10 +46,15 @@ class _SignUpPageState extends State<SignUpPage> {
       // 获取输入的用户名和密码
       String username = _usernameController.text;
       String password = _passwordController.text;
+      String email = _emailController.text;
       
       // 打印用户名和密码（通常这里会调用API进行登录验证）
       log('Username: $username');
       log('Password: $password');
+      log('Email: $email');
+
+      User newUser = User(id: 0, name: username, password: password, email: email);
+      signUp(newUser);
 
       Navigator.pop(context);
     }
@@ -45,23 +72,37 @@ class _SignUpPageState extends State<SignUpPage> {
             child: Column(
               children: [
                 TextFormField(
-                  controller: _passwordController,
+                  controller: _usernameController,
                   decoration: InputDecoration(
-                    labelText: "Enter email",
+                    labelText: "Enter name",
                     // border: OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return "Please enter your email";
+                      return "Please enter your name";
                     }
                     return null;
                   },
                 ),
                 SizedBox(height: 20),
                 TextFormField(
-                  controller: _usernameController,
+                  controller: _passwordController,
                   obscureText: true,
-                  decoration: InputDecoration(labelText: "Password"),
+                  decoration: InputDecoration(labelText: "Enter password"),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Please enter your password";
+                    }
+                    return null;
+                  },
+                ),
+                SizedBox(height: 20),
+                TextFormField(
+                  controller: _emailController,
+                  decoration: InputDecoration(
+                    labelText: "Enter email",
+                    // border: OutlineInputBorder(),
+                  ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return "Please enter your email";
