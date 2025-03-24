@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:mgo_client/http/ApiResponse.dart';
 import 'package:retrofit/retrofit.dart';
 import '../models/user.dart';
 
@@ -19,7 +20,7 @@ abstract class ApiService {
 
   // 创建用户
   @POST("/user")
-  Future<User> createUser(@Body() User user);
+  Future<ApiResponse<User>> createUser(@Body() User user);
 
   // 更新用户信息
   @PUT("/user/{id}")

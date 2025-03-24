@@ -77,14 +77,14 @@ class _ApiService implements ApiService {
   }
 
   @override
-  Future<User> createUser(User user) async {
+  Future<ApiResponse<User>> createUser(User user) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(user.toJson());
-    final _result =
-        await _dio.fetch<Map<String, dynamic>>(_setStreamType<User>(Options(
+    final _result = await _dio
+        .fetch<Map<String, dynamic>>(_setStreamType<ApiResponse<User>>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -100,7 +100,10 @@ class _ApiService implements ApiService {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    final value = User.fromJson(_result.data!);
+    final value = ApiResponse<User>.fromJson(
+      _result.data!,
+      (json) => User.fromJson(json as Map<String, dynamic>),
+    );
     return value;
   }
 

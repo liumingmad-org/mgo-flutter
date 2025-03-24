@@ -1,6 +1,5 @@
 import 'dart:developer';
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:mgo_client/http/api_service.dart';
 import 'package:mgo_client/http/dio_client.dart';
@@ -25,10 +24,15 @@ class _SignUpPageState extends State<SignUpPage> {
 
   Future<void> signUp(User user) async {
     try {
-      final resp = await apiService.createUser(user);
-      log(resp.name);
+      final response = await apiService.createUser(user);
+      if (response.code == 200) {
+        final userData = response.data; // 直接获取 User 对象
+        log("创建用户成功: ${userData.userName}");
+      } else {
+        log("服务器返回错误: ${response.message}");
+      }
     } catch (e) {
-      log('Error fetching user: $e');
+      log('Error create user: $e');
     }
   }
 
@@ -47,13 +51,18 @@ class _SignUpPageState extends State<SignUpPage> {
       String username = _usernameController.text;
       String password = _passwordController.text;
       String email = _emailController.text;
-      
+
       // 打印用户名和密码（通常这里会调用API进行登录验证）
       log('Username: $username');
       log('Password: $password');
       log('Email: $email');
 
-      User newUser = User(id: 0, name: username, password: password, email: email);
+      User newUser = User(
+        userId: 0,
+        userName: username,
+        password: password,
+        email: email,
+      );
       signUp(newUser);
 
       Navigator.pop(context);
