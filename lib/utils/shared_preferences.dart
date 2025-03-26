@@ -1,4 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:mgo_client/utils/Global.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LocalStorage {
@@ -6,6 +7,10 @@ class LocalStorage {
   static Future<void> saveToken(String token) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('user_token', token);
+
+    if (token.isNotEmpty) {
+      Global.token = token;
+    }
   }
 
   // 读取 Token

@@ -18,7 +18,7 @@ class DioClient {
       InterceptorsWrapper(
         onRequest: (options, handler) async {
           String? token = await LocalStorage.getToken();
-          options.headers["Authorization"] = "Bearer ${token}";
+          options.headers["Authorization"] = "Bearer $token";
           return handler.next(options);
         },
         onResponse: (response, handler) {

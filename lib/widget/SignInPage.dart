@@ -32,11 +32,12 @@ class _SignInPageState extends State<SignInPage> {
       final response = await apiService.login(request);
       LocalStorage.saveToken(response.data!.token ?? "");
       ToastUtils.showMacOSToast(context, response.message);
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        '/main_page',
-        (route) => false,
-      );
+      if (response.code == 200) {
+        Navigator.pushNamedAndRemoveUntil( context,
+          '/home',
+          (route) => false,
+        );
+      }
       // await Future.delayed(const Duration(seconds: 2));
     } catch (e, stack) {
       log("Caught Exception: $e\n$stack");
@@ -65,14 +66,6 @@ class _SignInPageState extends State<SignInPage> {
               children: [if (isLoading) CircularProgressIndicator()],
             ),
           ),
-          // Center(
-          //   child: Column(
-          //     mainAxisSize: MainAxisSize.min,
-          //     mainAxisAlignment: MainAxisAlignment.center,
-          //     crossAxisAlignment: CrossAxisAlignment.center,
-          //     children: [if (isLoading) CircularProgressIndicator()],
-          //   ),
-          // ),
           BodyWidget(onSubmit: signIn, updateLoadingState: updateLoadingState),
         ],
       ),

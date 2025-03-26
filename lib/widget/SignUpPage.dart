@@ -1,8 +1,6 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:mgo_client/http/ApiResponse.dart';
 import 'package:mgo_client/http/api_service.dart';
 import 'package:mgo_client/http/dio_client.dart';
 import 'package:mgo_client/models/register_request.dart';
@@ -18,6 +16,7 @@ class SignUpPage extends StatefulWidget {
 class _SignUpPageState extends State<SignUpPage> {
   late ApiService apiService;
   RegisterRequest? user;
+  bool isLoading = false;
 
   @override
   void initState() {
@@ -27,14 +26,57 @@ class _SignUpPageState extends State<SignUpPage> {
 
   Future<void> signUp(RegisterRequest user) async {
     try {
+      updateLoadingState(true);
       final response = await apiService.register(user);
       log(response.message);
       ToastUtils.showMacOSToast(context, response.message);
+      if (response.code == 200) {
+        Navigator.of(context).pop();
+      }
+
     } catch (e, stack) {
       log("Caught Exception: $e\n$stack");
       ToastUtils.showMacOSToast(context, "Sign Up Failed");
+
+    } finally {
+      updateLoadingState(false);
     }
   }
+
+  void updateLoadingState(bool isLoading) {
+    setState(() {
+      this.isLoading = isLoading;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('注册')),
+      body: Stack(
+        children: [
+          Align(
+            alignment: Alignment.center,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [if (isLoading) CircularProgressIndicator()],
+            ),
+          ),
+          BodyWidget(onSubmit: signUp, updateLoadingState: updateLoadingState),
+        ],
+      ),
+    );
+  }
+}
+
+class BodyWidget extends StatelessWidget {
+  final Function(RegisterRequest) onSubmit;
+  final Function(bool) updateLoadingState;
+  BodyWidget({
+    super.key,
+    required this.onSubmit,
+    required this.updateLoadingState,
+  });
 
   // 创建 TextEditingController 用于控制用户名和密码输入框
   final TextEditingController _usernameController = TextEditingController();
@@ -63,71 +105,66 @@ class _SignUpPageState extends State<SignUpPage> {
         password: password,
         email: email,
       );
-      signUp(newUser);
-
-      Navigator.pop(context);
+      onSubmit(newUser);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Sign Up')),
-      body: Center(
-        child: Padding(
-          padding: EdgeInsets.all(16.0),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              children: [
-                TextFormField(
-                  controller: _usernameController,
-                  decoration: InputDecoration(
-                    labelText: "Enter name",
-                    // border: OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return "Please enter your name";
-                    }
-                    return null;
-                  },
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              TextFormField(
+                controller: _usernameController,
+                decoration: InputDecoration(
+                  labelText: "Enter name",
+                  // border: OutlineInputBorder(),
                 ),
-                SizedBox(height: 20),
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: true,
-                  decoration: InputDecoration(labelText: "Enter password"),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return "Please enter your password";
-                    }
-                    return null;
-                  },
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Please enter your name";
+                  }
+                  return null;
+                },
+              ),
+              SizedBox(height: 20),
+              TextFormField(
+                controller: _passwordController,
+                obscureText: true,
+                decoration: InputDecoration(labelText: "Enter password"),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Please enter your password";
+                  }
+                  return null;
+                },
+              ),
+              SizedBox(height: 20),
+              TextFormField(
+                controller: _emailController,
+                decoration: InputDecoration(
+                  labelText: "Enter email",
+                  // border: OutlineInputBorder(),
                 ),
-                SizedBox(height: 20),
-                TextFormField(
-                  controller: _emailController,
-                  decoration: InputDecoration(
-                    labelText: "Enter email",
-                    // border: OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return "Please enter your email";
-                    }
-                    return null;
-                  },
-                ),
-                SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: () {
-                    _submitForm();
-                  },
-                  child: Text("Sign Up"),
-                ),
-              ],
-            ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Please enter your email";
+                  }
+                  return null;
+                },
+              ),
+              SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () {
+                  _submitForm();
+                },
+                child: Text("Sign Up"),
+              ),
+            ],
           ),
         ),
       ),
