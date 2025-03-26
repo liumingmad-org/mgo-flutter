@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:mgo_client/http/api_service.dart';
 import 'package:mgo_client/http/dio_client.dart';
+import 'package:mgo_client/utils/shared_preferences.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -12,6 +13,7 @@ class MainPage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MainPage> {
+  ApiService apiService = ApiService(DioClient.dio);
 
   @override
   void initState() {
@@ -25,12 +27,20 @@ class _MyHomePageState extends State<MainPage> {
     Center(child: Text('Settings Page', style: TextStyle(fontSize: 24))),
   ];
 
+  void logout() async {
+    await apiService.logout().then((response) {
+      log('logout:${response.message}');
+      LocalStorage.deleteToken();
+      Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+    });
+  }
+
   void _onItemTapped(int index) {
     setState(() {});
     _selectedIndex = index;
     if (index == 2) {
-      ApiService apiService = ApiService(DioClient.dio);
-      apiService.test();
+      // logout();
+      Navigator.pushNamed(context, "/test_page");
     }
   }
 

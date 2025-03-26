@@ -33,7 +33,10 @@ abstract class ApiService {
   Future<ApiResponse<RegisterResponse>> register(@Body() RegisterRequest request);
 
   @POST("/login")
-  Future<ApiResponse<LoginResponse>> login(@Body() LoginRequest user);
+  Future<ApiResponse<LoginResponse>> login(@Body() LoginRequest request);
+
+  @POST("/logout")
+  Future<ApiResponse> logout();
 
   @GET("/api/users/usernames")
   Future<ApiResponse> test();

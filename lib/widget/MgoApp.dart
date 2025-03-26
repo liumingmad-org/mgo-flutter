@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mgo_client/widget/ProfilePage.dart';
 import 'package:mgo_client/widget/SignInPage.dart';
 import 'package:mgo_client/widget/SignupPage.dart';
+import 'package:mgo_client/widget/test.dart';
 
 import 'MainPage.dart';
 
@@ -28,6 +29,7 @@ class _MgoAppState extends State<MgoApp> {
         '/sign_up_page': (context) => SignUpPage(),
         '/main_page': (context) => MainPage(),
         '/profile_page': (context) => ProfilePage(),
+        '/test_page': (context) => LoadingExample(),
       },
       home: isLogin ? MainPage() : SignInPage(),
     );
