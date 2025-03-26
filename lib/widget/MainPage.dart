@@ -33,7 +33,7 @@ class _MyHomePageState extends State<MainPage> {
       log('logout:${response.message}');
       return LocalStorage.deleteToken();
     }).then((_) => Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false)
-    ).catchError((e) => log('Error: $e'));
+    ).catchError((e, stack) => log('Error: $e\n$stack'));
   }
 
   void _onItemTapped(int index) {

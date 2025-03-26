@@ -35,7 +35,7 @@ abstract class ApiService {
   @POST("/login")
   Future<ApiResponse<LoginResponse>> login(@Body() LoginRequest request);
 
-  @POST("/logout")
+  @GET("/api/users/logout")
   Future<ApiResponse> logout();
 
   @GET("/api/users/usernames")
