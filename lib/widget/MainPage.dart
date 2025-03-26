@@ -1,6 +1,8 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:mgo_client/http/api_service.dart';
+import 'package:mgo_client/http/dio_client.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -10,6 +12,12 @@ class MainPage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MainPage> {
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
   var _selectedIndex = 0;
   final List<Widget> _pages = [
     Center(child: Text('Room List Page', style: TextStyle(fontSize: 24))),
@@ -20,6 +28,10 @@ class _MyHomePageState extends State<MainPage> {
   void _onItemTapped(int index) {
     setState(() {});
     _selectedIndex = index;
+    if (index == 2) {
+      ApiService apiService = ApiService(DioClient.dio);
+      apiService.test();
+    }
   }
 
   @override

@@ -1,20 +1,22 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'user.dart';
+part of 'register_request.dart';
 
 // **************************************************************************
 // JsonSerializableGenerator
 // **************************************************************************
 
-User _$UserFromJson(Map<String, dynamic> json) => User(
+RegisterRequest _$RegisterRequestFromJson(Map<String, dynamic> json) =>
+    RegisterRequest(
       userId: (json['userId'] as num).toInt(),
       username: json['username'] as String,
       password: json['password'] as String,
       email: json['email'] as String,
     );
 
-Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
-      if (User._filterUserId(instance.userId) case final value?)
+Map<String, dynamic> _$RegisterRequestToJson(RegisterRequest instance) =>
+    <String, dynamic>{
+      if (RegisterRequest._filterUserId(instance.userId) case final value?)
         'userId': value,
       'username': instance.username,
       'password': instance.password,

@@ -1,4 +1,3 @@
-// 文件路径: /Users/mingliu/_work/mgo/mgo_client/lib/models/register_response.dart
 
 class RegisterResponse {
   String? _password;

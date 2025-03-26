@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:mgo_client/utils/shared_preferences.dart';
 
 class DioClient {
   static Dio get dio {
@@ -15,8 +16,9 @@ class DioClient {
     // 添加拦截器（日志、Token 处理）
     dio.interceptors.add(
       InterceptorsWrapper(
-        onRequest: (options, handler) {
-          options.headers["Authorization"] = "Bearer your_token";
+        onRequest: (options, handler) async {
+          String? token = await LocalStorage.getToken();
+          options.headers["Authorization"] = "Bearer ${token}";
           return handler.next(options);
         },
         onResponse: (response, handler) {

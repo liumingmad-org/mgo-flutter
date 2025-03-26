@@ -5,7 +5,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:mgo_client/http/ApiResponse.dart';
 import 'package:mgo_client/http/api_service.dart';
 import 'package:mgo_client/http/dio_client.dart';
-import 'package:mgo_client/models/user.dart';
+import 'package:mgo_client/models/register_request.dart';
 import 'package:mgo_client/widget/child/ToastUtils.dart';
 
 class SignUpPage extends StatefulWidget {
@@ -17,7 +17,7 @@ class SignUpPage extends StatefulWidget {
 
 class _SignUpPageState extends State<SignUpPage> {
   late ApiService apiService;
-  User? user;
+  RegisterRequest? user;
 
   @override
   void initState() {
@@ -25,7 +25,7 @@ class _SignUpPageState extends State<SignUpPage> {
     apiService = ApiService(DioClient.dio);
   }
 
-  Future<void> signUp(User user) async {
+  Future<void> signUp(RegisterRequest user) async {
     try {
       final response = await apiService.register(user);
       log(response.message);
@@ -57,7 +57,7 @@ class _SignUpPageState extends State<SignUpPage> {
       log('Password: $password');
       log('Email: $email');
 
-      User newUser = User(
+      RegisterRequest newUser = RegisterRequest(
         userId: 0,
         username: username,
         password: password,

@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:mgo_client/http/ApiResponse.dart';
+import 'package:mgo_client/models/login_request.dart';
+import 'package:mgo_client/models/login_response.dart';
+import 'package:mgo_client/models/register_request.dart';
 import 'package:retrofit/retrofit.dart';
-import '../models/user.dart';
 import '../models/register_response.dart';
 
 part 'api_service.g.dart'; // 生成的 Retrofit 代码
@@ -27,7 +29,12 @@ abstract class ApiService {
   // @DELETE("/user/{id}")
   // Future<void> deleteUser(@Path("id") int id);
 
-    // 创建用户
   @POST("/register")
-  Future<ApiResponse<RegisterResponse>> register(@Body() User user);
+  Future<ApiResponse<RegisterResponse>> register(@Body() RegisterRequest request);
+
+  @POST("/login")
+  Future<ApiResponse<LoginResponse>> login(@Body() LoginRequest user);
+
+  @GET("/api/users/usernames")
+  Future<ApiResponse> test();
 }
