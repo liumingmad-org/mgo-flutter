@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
@@ -30,17 +31,17 @@ class _MyHomePageState extends State<MainPage> {
   void logout() async {
     await apiService.logout().then((response) {
       log('logout:${response.message}');
-      LocalStorage.deleteToken();
-      Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
-    });
+      return LocalStorage.deleteToken();
+    }).then((_) => Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false)
+    ).catchError((e) => log('Error: $e'));
   }
 
   void _onItemTapped(int index) {
     setState(() {});
     _selectedIndex = index;
     if (index == 2) {
-      // logout();
-      Navigator.pushNamed(context, "/test_page");
+      logout();
+      // Navigator.pushNamed(context, "/test_page");
     }
   }
 

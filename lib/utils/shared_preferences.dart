@@ -22,7 +22,9 @@ class LocalStorage {
   // 删除 Token（退出登录）
   static Future<void> deleteToken() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('user_token');
+    if (await prefs.remove('user_token')) {
+      Global.token = '';
+    }
   }
 
   final _storage = FlutterSecureStorage();
