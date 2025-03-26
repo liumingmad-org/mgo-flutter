@@ -13,7 +13,7 @@ class _ApiService implements ApiService {
     this._dio, {
     this.baseUrl,
   }) {
-    baseUrl ??= 'http://localhost:8080/api/auth';
+    baseUrl ??= 'http://localhost:8080';
   }
 
   final Dio _dio;
@@ -21,14 +21,14 @@ class _ApiService implements ApiService {
   String? baseUrl;
 
   @override
-  Future<ApiResponse<User>> signUp(User user) async {
+  Future<ApiResponse<RegisterResponse>> register(User user) async {
     const _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(user.toJson());
-    final _result = await _dio
-        .fetch<Map<String, dynamic>>(_setStreamType<ApiResponse<User>>(Options(
+    final _result = await _dio.fetch<Map<String, dynamic>>(
+        _setStreamType<ApiResponse<RegisterResponse>>(Options(
       method: 'POST',
       headers: _headers,
       extra: _extra,
@@ -44,9 +44,9 @@ class _ApiService implements ApiService {
               _dio.options.baseUrl,
               baseUrl,
             ))));
-    final value = ApiResponse<User>.fromJson(
+    final value = ApiResponse<RegisterResponse>.fromJson(
       _result.data!,
-      (json) => User.fromJson(json as Map<String, dynamic>),
+      (json) => RegisterResponse.fromJson(json as Map<String, dynamic>),
     );
     return value;
   }

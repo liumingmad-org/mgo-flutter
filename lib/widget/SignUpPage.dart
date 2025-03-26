@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:mgo_client/http/ApiResponse.dart';
 import 'package:mgo_client/http/api_service.dart';
 import 'package:mgo_client/http/dio_client.dart';
 import 'package:mgo_client/models/user.dart';
@@ -27,26 +28,11 @@ class _SignUpPageState extends State<SignUpPage> {
   Future<void> signUp(User user) async {
     try {
       final response = await apiService.register(user);
-      
-      String text = "";
-      if (response.code == 200) {
-        final userData = response.data; // 直接获取 User 对象
-        text = "创建用户成功: ${userData.username}";
-      } else {
-        text = "服务器返回错误: ${response.message}";
-      }
-      log(text);
-      ToastUtils.showMacOSToast(context, text);
-      // Fluttertoast.showToast(
-      //   msg: text, // 提示内容
-      //   toastLength: Toast.LENGTH_SHORT, // 显示时长（SHORT:2秒，LONG:3.5秒）
-      //   gravity: ToastGravity.BOTTOM, // 位置（TOP/CENTER/BOTTOM）
-      //   backgroundColor: Colors.black54, // 背景色
-      //   textColor: Colors.white, // 文字颜色
-      //   fontSize: 14.0, // 字体大小
-      // );
-    } catch (e) {
-      log('Error create user: $e');
+      log(response.message);
+      ToastUtils.showMacOSToast(context, response.message);
+    } catch (e, stack) {
+      log("Caught Exception: $e\n$stack");
+      ToastUtils.showMacOSToast(context, "Sign Up Failed");
     }
   }
 

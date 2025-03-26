@@ -2,11 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:mgo_client/http/ApiResponse.dart';
 import 'package:retrofit/retrofit.dart';
 import '../models/user.dart';
+import '../models/register_response.dart';
 
 part 'api_service.g.dart'; // 生成的 Retrofit 代码
 
 // 指定 API 的 Base URL
-@RestApi(baseUrl: "http://localhost:8080/api/auth")
+@RestApi(baseUrl: "http://localhost:8080")
 abstract class ApiService {
   factory ApiService(Dio dio, {String baseUrl}) = _ApiService;
 
@@ -28,5 +29,5 @@ abstract class ApiService {
 
     // 创建用户
   @POST("/register")
-  Future<ApiResponse<User>> signUp(@Body() User user);
+  Future<ApiResponse<RegisterResponse>> register(@Body() User user);
 }

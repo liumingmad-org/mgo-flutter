@@ -2,7 +2,11 @@ import 'package:dio/dio.dart';
 
 class DioClient {
   static Dio get dio {
-    final dio = Dio();
+    final dio = Dio(
+      BaseOptions(
+        validateStatus: (status) => status! < 500, // 允许 400-499 状态码不触发异常
+      ),
+    );
 
     // 设置请求超时
     dio.options.connectTimeout = const Duration(seconds: 10);

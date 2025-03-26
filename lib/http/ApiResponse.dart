@@ -6,7 +6,7 @@ part 'ApiResponse.g.dart';
 class ApiResponse<T> {
   final int code;
   final String message;
-  final T data;
+  final T? data;
 
   ApiResponse({
     required this.code,
