@@ -26,12 +26,12 @@ class _SignUpPageState extends State<SignUpPage> {
 
   Future<void> signUp(User user) async {
     try {
-      final response = await apiService.createUser(user);
+      final response = await apiService.register(user);
       
       String text = "";
       if (response.code == 200) {
         final userData = response.data; // 直接获取 User 对象
-        text = "创建用户成功: ${userData.userName}";
+        text = "创建用户成功: ${userData.username}";
       } else {
         text = "服务器返回错误: ${response.message}";
       }
@@ -73,7 +73,7 @@ class _SignUpPageState extends State<SignUpPage> {
 
       User newUser = User(
         userId: 0,
-        userName: username,
+        username: username,
         password: password,
         email: email,
       );

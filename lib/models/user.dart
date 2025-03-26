@@ -10,13 +10,13 @@ class User {
   )
   final int userId;
 
-  final String userName;
+  final String username;
   final String password;
   final String email;
 
   static int? _filterUserId(int userId) => userId > 0 ? userId : null;
 
-  User({required this.userId, required this.userName, required this.password, required this.email});
+  User({required this.userId, required this.username, required this.password, required this.email});
 
   // 反序列化（JSON -> 对象）
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
