@@ -6,6 +6,7 @@ import 'package:mgo_client/http/api_service.dart';
 import 'package:mgo_client/http/dio_client.dart';
 import 'package:mgo_client/utils/Global.dart';
 import 'package:mgo_client/utils/shared_preferences.dart';
+import 'package:mgo_client/widget/ProfilePage.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -26,7 +27,7 @@ class _MyHomePageState extends State<MainPage> {
   final List<Widget> _pages = [
     Center(child: Text('Room List Page', style: TextStyle(fontSize: 24))),
     Center(child: Text('Game Request Page', style: TextStyle(fontSize: 24))),
-    Center(child: Text('Settings Page', style: TextStyle(fontSize: 24))),
+    Center(child: ProfilePage()),
   ];
 
   void logout() async {
@@ -41,7 +42,7 @@ class _MyHomePageState extends State<MainPage> {
     setState(() {});
     _selectedIndex = index;
     if (index == 2) {
-      logout();
+      // logout();
       // Navigator.pushNamed(context, "/test_page");
     }
   }
@@ -68,7 +69,7 @@ class _MyHomePageState extends State<MainPage> {
                   SizedBox(width: 3),
                   Expanded(
                     child: Text(
-                      Global.myInfo!.username,
+                      Global.myInfo!.username ?? 'error',
                       overflow: TextOverflow.ellipsis, // 超出部分显示省略号
                       softWrap: false, // 禁止换行，确保文本只在一行显示
                       style: TextStyle(fontSize: 18),
@@ -93,7 +94,7 @@ class _MyHomePageState extends State<MainPage> {
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.safety_check),
-            label: 'Settings',
+            label: 'Profile',
           ),
         ],
         currentIndex: _selectedIndex, // 当前选中的索引

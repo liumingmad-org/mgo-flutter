@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mgo_client/bean/user_info.dart';
@@ -6,9 +7,14 @@ import 'package:mgo_client/utils/Global.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LocalStorage {
+  Future<void> clearSharedPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear(); // 清空全部数据
+  }
 
   static Future<void> saveMyInfo(MyInfo myInfo) async {
-    final json = myInfo.toJson().toString();
+    final json = jsonEncode(myInfo.toJson());
+    log('saveMyInfo=$json');
     final prefs = await SharedPreferences.getInstance();
     prefs.setString("my_info", json);
     Global.myInfo = myInfo;
@@ -17,6 +23,7 @@ class LocalStorage {
   static Future<MyInfo> getMyInfo() async {
     final prefs = await SharedPreferences.getInstance();
     final json = prefs.getString('my_info') ?? '';
+    log('getMyInfo=$json');
     Global.myInfo = MyInfo.fromJson(jsonDecode(json));
     return Global.myInfo!;
   }

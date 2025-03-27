@@ -13,10 +13,10 @@ class MyInfo {
 
   factory MyInfo.fromJson(Map<String, dynamic> json) {
     return MyInfo(
-      id: json['id'],
-      username: json['username'],
-      email: json['email'] ?? '',
-      token: json['token'] ?? '',
+      id: (json['id'] as num).toInt(),
+      username: json['username'] as String,
+      email: (json['email'] ?? '') as String,
+      token: (json['token'] ?? '') as String,
     );
   }
 
