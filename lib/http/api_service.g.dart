@@ -97,7 +97,7 @@ class _ApiService implements ApiService {
     )
             .compose(
               _dio.options,
-              '/logout',
+              '/api/users/logout',
               queryParameters: queryParameters,
               data: _data,
             )

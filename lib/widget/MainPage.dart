@@ -32,7 +32,7 @@ class _MyHomePageState extends State<MainPage> {
     await apiService.logout().then((response) {
       log('logout:${response.message}');
       return LocalStorage.deleteToken();
-    }).then((_) => Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false)
+    }).then((_) => Navigator.pushNamedAndRemoveUntil(context, '/sign_in_page', (route) => false)
     ).catchError((e, stack) => log('Error: $e\n$stack'));
   }
 
