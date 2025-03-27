@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:mgo_client/http/api_service.dart';
 import 'package:mgo_client/http/dio_client.dart';
+import 'package:mgo_client/utils/Global.dart';
 import 'package:mgo_client/utils/shared_preferences.dart';
 
 class MainPage extends StatefulWidget {
@@ -67,7 +68,7 @@ class _MyHomePageState extends State<MainPage> {
                   SizedBox(width: 3),
                   Expanded(
                     child: Text(
-                      'name01234567899999999999999911111',
+                      Global.myInfo!.username,
                       overflow: TextOverflow.ellipsis, // 超出部分显示省略号
                       softWrap: false, // 禁止换行，确保文本只在一行显示
                       style: TextStyle(fontSize: 18),

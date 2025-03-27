@@ -1,8 +1,26 @@
+import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:mgo_client/bean/user_info.dart';
 import 'package:mgo_client/utils/Global.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LocalStorage {
+
+  static Future<void> saveMyInfo(MyInfo myInfo) async {
+    final json = myInfo.toJson().toString();
+    final prefs = await SharedPreferences.getInstance();
+    prefs.setString("my_info", json);
+    Global.myInfo = myInfo;
+  }
+
+  static Future<MyInfo> getMyInfo() async {
+    final prefs = await SharedPreferences.getInstance();
+    final json = prefs.getString('my_info') ?? '';
+    Global.myInfo = MyInfo.fromJson(jsonDecode(json));
+    return Global.myInfo!;
+  }
+
   // 保存 Token
   static Future<void> saveToken(String token) async {
     final prefs = await SharedPreferences.getInstance();

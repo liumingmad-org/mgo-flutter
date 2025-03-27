@@ -29,16 +29,24 @@ class _SignInPageState extends State<SignInPage> {
   Future<void> signIn(LoginRequest request) async {
     try {
       updateLoadingState(true);
+
       final response = await apiService.login(request);
-      LocalStorage.saveToken(response.data!.token ?? "");
+      await LocalStorage.saveToken(response.data!.token ?? "");
+
       ToastUtils.showMacOSToast(context, response.message);
+
       if (response.code == 200) {
-        Navigator.pushNamedAndRemoveUntil( context,
+        await apiService.myinfo().then((response) {
+          log("Get User Info: ${response.data}");
+          LocalStorage.saveMyInfo(response.data!);
+        });
+        // 登录成功，跳转到主界面
+        Navigator.pushNamedAndRemoveUntil(context,
           '/home',
           (route) => false,
         );
       }
-      // await Future.delayed(const Duration(seconds: 2));
+
     } catch (e, stack) {
       log("Caught Exception: $e\n$stack");
       ToastUtils.showMacOSToast(context, "Sign In Failed");

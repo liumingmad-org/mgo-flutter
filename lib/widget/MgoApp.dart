@@ -4,7 +4,6 @@ import 'package:mgo_client/widget/ProfilePage.dart';
 import 'package:mgo_client/widget/SignInPage.dart';
 import 'package:mgo_client/widget/SignupPage.dart';
 import 'package:mgo_client/widget/SplashScreen.dart';
-import 'package:mgo_client/widget/test.dart';
 
 import 'MainPage.dart';
 
@@ -43,7 +42,6 @@ void checkAsset() async {
         '/sign_up_page': (context) => SignUpPage(),
         '/home': (context) => MainPage(),
         '/profile_page': (context) => ProfilePage(),
-        '/test_page': (context) => LoadingExample(),
       },
       home: SplashScreen(),
     );

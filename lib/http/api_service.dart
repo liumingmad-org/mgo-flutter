@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:mgo_client/bean/user_info.dart';
 import 'package:mgo_client/http/ApiResponse.dart';
 import 'package:mgo_client/models/login_request.dart';
 import 'package:mgo_client/models/login_response.dart';
@@ -37,6 +38,9 @@ abstract class ApiService {
 
   @GET("/api/users/logout")
   Future<ApiResponse> logout();
+
+  @GET("/api/users/me")
+  Future<ApiResponse<MyInfo>> myinfo();
 
   @GET("/api/users/usernames")
   Future<ApiResponse> test();
