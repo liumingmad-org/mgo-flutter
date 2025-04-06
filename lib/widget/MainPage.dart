@@ -7,6 +7,8 @@ import 'package:mgo_client/http/dio_client.dart';
 import 'package:mgo_client/utils/Global.dart';
 import 'package:mgo_client/utils/shared_preferences.dart';
 import 'package:mgo_client/widget/ProfilePage.dart';
+import 'package:mgo_client/widget/RoomListPage.dart';
+import 'package:mgo_client/widget/TestPage.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -25,7 +27,8 @@ class _MyHomePageState extends State<MainPage> {
 
   var _selectedIndex = 0;
   final List<Widget> _pages = [
-    Center(child: Text('Room List Page', style: TextStyle(fontSize: 24))),
+    // Center(child: RoomListPage()),
+    Center(child: Testpage()),
     Center(child: Text('Game Request Page', style: TextStyle(fontSize: 24))),
     Center(child: ProfilePage()),
   ];

@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:mgo_client/bean/user_info.dart';
 import 'package:mgo_client/http/ApiResponse.dart';
-import 'package:mgo_client/models/login_request.dart';
-import 'package:mgo_client/models/login_response.dart';
-import 'package:mgo_client/models/register_request.dart';
+import 'package:mgo_client/http/models/login_request.dart';
+import 'package:mgo_client/http/models/login_response.dart';
+import 'package:mgo_client/http/models/register_request.dart';
 import 'package:retrofit/retrofit.dart';
-import '../models/register_response.dart';
+import 'models/register_response.dart';
 
 part 'api_service.g.dart'; // 生成的 Retrofit 代码
 

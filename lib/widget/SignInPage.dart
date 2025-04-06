@@ -4,7 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:mgo_client/http/api_service.dart';
 import 'package:mgo_client/http/dio_client.dart';
-import 'package:mgo_client/models/login_request.dart';
+import 'package:mgo_client/http/models/login_request.dart';
 import 'package:mgo_client/utils/shared_preferences.dart';
 import 'package:mgo_client/widget/child/ToastUtils.dart';
 
