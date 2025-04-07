@@ -9,6 +9,7 @@ import 'package:mgo_client/utils/shared_preferences.dart';
 import 'package:mgo_client/widget/ProfilePage.dart';
 import 'package:mgo_client/widget/RoomListPage.dart';
 import 'package:mgo_client/widget/TestPage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -27,8 +28,8 @@ class _MyHomePageState extends State<MainPage> {
 
   var _selectedIndex = 0;
   final List<Widget> _pages = [
-    // Center(child: RoomListPage()),
-    Center(child: Testpage()),
+    Center(child: RoomListPage()),
+    // Center(child: Testpage()),
     Center(child: Text('Game Request Page', style: TextStyle(fontSize: 24))),
     Center(child: ProfilePage()),
   ];
@@ -59,7 +60,8 @@ class _MyHomePageState extends State<MainPage> {
           builder: (BuildContext context) {
             return InkWell(
               onTap: () {
-                log('Row 被点击了');
+                log('删除token');
+                LocalStorage.deleteToken();
               },
               child: Row(
                 children: [

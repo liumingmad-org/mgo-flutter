@@ -70,7 +70,7 @@ class ProtocolParser {
 
     // magic_number
     for (int i = 0; i < 4; i++) {
-      if (buf[i] != (MAGIC_NUMBER[i] as int)) {
+      if (buf[i] != (MAGIC_NUMBER[i].codeUnits[0])) {
         return 0;
       }
     }
@@ -92,7 +92,7 @@ class ProtocolParser {
 
     // magic_number
     for (int i = 0; i < 4; i++) {
-      if (buf[i] != (MAGIC_NUMBER[i] as int)) {
+      if (buf[i] != (MAGIC_NUMBER[i].codeUnits[0])) {
         return null;
       }
     }

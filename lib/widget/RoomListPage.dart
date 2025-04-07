@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:mgo_client/tcp/models/room.dart';
 import 'package:mgo_client/tcp/tcp_service.dart';
+import 'package:mgo_client/utils/Global.dart';
 
 class RoomListPage extends StatelessWidget {
   const RoomListPage({super.key});
 
   Future<List<Room>> fetchRoomList() async {
-    final response = await TCPService().signIn(token);
-    if (response.code == 200) {
-      //return response.data!;
-    } else {
-      throw Exception('Failed to load room list');
-    }
+    // final response = await TCPService().signIn(Global.token);
+    // if (response.code == 200) {
+    //   //return response.data!;
+    // } else {
+    //   throw Exception('Failed to load room list');
+    // }
     return [];
   }
 

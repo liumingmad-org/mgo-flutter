@@ -27,7 +27,7 @@ class TCPRequest<T> {
   Map<String, dynamic> toJson([Object? Function(T)? toJsonT]) {
     return {
       'action': action,
-      'token': token,
+      'token': token ?? '',
       'data': data != null 
           ? (toJsonT != null ? toJsonT(data!) : data) // 优先使用转换函数
           : null,

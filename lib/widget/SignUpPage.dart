@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:mgo_client/http/api_service.dart';
 import 'package:mgo_client/http/dio_client.dart';
-import 'package:mgo_client/models/register_request.dart';
+import 'package:mgo_client/http/models/register_request.dart';
 import 'package:mgo_client/widget/child/ToastUtils.dart';
 
 class SignUpPage extends StatefulWidget {

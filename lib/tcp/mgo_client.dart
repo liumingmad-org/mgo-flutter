@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:math';
 
+import 'package:mgo_client/tcp/models/tcp_request.dart';
 import 'package:mgo_client/tcp/models/tcp_response.dart';
 import 'package:mgo_client/tcp/protocol_parser.dart';
 
@@ -15,15 +16,22 @@ class MgoClient {
   int _requestId = 0;
   final Map<int, Function(dynamic)> _callbacks = {};
 
-  Future<void> connect(String host, int port) async {
+  bool _connected = false;
+
+  bool isConnected() {
+    return _connected;
+  }
+
+  Future<bool> connect(String host, int port) async {
     _socket = await Socket.connect(host, port);
     print("连接成功");
+    _connected = true;
 
     _socket.listen(
       (data) {
         _buffer.addAll(data);
 
-        while (true) {
+        while (_buffer.length >= HEADER_SIZE) {
           int len = _parser.existOneProtocol(_buffer);
           if (len <= 0) {
             break;
@@ -49,6 +57,8 @@ class MgoClient {
                 _callbacks.remove(requestId);
               }
             }
+            // 删除处理过的数据
+            _buffer = _buffer.sublist(HEADER_SIZE + header.dataLength);
           }
         }
         _parser.clearInvalidData(_buffer);
@@ -57,21 +67,25 @@ class MgoClient {
       onDone: () {
         print('服务器已关闭连接');
         _socket.destroy();
+        _connected = false;
       },
       onError: (error) {
         print('发生错误：$error');
         _socket.destroy();
+        _connected = false;
       },
     );
+    return true;
   }
 
 
-  void send(String action, dynamic data, Function(dynamic) onResponse) {
+  void send(String action, String json, Function(dynamic) onResponse) {
+    print("send action: ${action}, $json");
     _requestId++;
     _callbacks[_requestId] = onResponse;
 
     // String jsonData = r'{"action":"sign_in","data":"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJtaW5nIiwiaWF0IjoxNzQzNzQzNTg5LCJleHAiOjE3NDQ2MDc1ODl9.sWZICfwQY7qYdyjvwnEqJREObAV7hFbLi4jwKM3XICs", "token":""}';
-    List<int> jsonBytes = utf8.encode(data);
+    List<int> jsonBytes = utf8.encode(json);
     ByteData byteData = ByteData(13 + jsonBytes.length);
     byteData.setUint8(0, 'M'.codeUnitAt(0));
     byteData.setUint8(1, 'O'.codeUnitAt(0));
@@ -79,7 +93,7 @@ class MgoClient {
     byteData.setUint8(3, 'O'.codeUnitAt(0));
     byteData.setUint8(4, 0x01);
     byteData.setUint8(5, 0x01);
-    byteData.setUint8(6, 0x01);
+    byteData.setUint8(6, COMMAND_BUSSNESS);
     byteData.setUint16(7, _requestId, Endian.big);
     byteData.setUint32(9, jsonBytes.length, Endian.big);
     for (int i = 0; i < jsonBytes.length; i++) {

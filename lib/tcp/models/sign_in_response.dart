@@ -12,6 +12,6 @@ class SignInResponse {
   }
 
   Map<String, dynamic> toJson() {
-    return{}
+    return  {};
   }
 }
