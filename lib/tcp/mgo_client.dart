@@ -1,10 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'dart:math';
+import 'dart:developer' as developer;
 
-import 'package:mgo_client/tcp/models/tcp_request.dart';
-import 'package:mgo_client/tcp/models/tcp_response.dart';
 import 'package:mgo_client/tcp/protocol_parser.dart';
 
 class MgoClient {
@@ -24,7 +22,7 @@ class MgoClient {
 
   Future<bool> connect(String host, int port) async {
     _socket = await Socket.connect(host, port);
-    print("连接成功");
+    developer.log("连接成功");
     _connected = true;
 
     _socket.listen(
@@ -51,6 +49,7 @@ class MgoClient {
                 HEADER_SIZE + header.dataLength,
               );
               final json = jsonDecode(utf8.decode(respData));
+              developer.log("${header.serialNumber} $json");
               int requestId = header.serialNumber;
               if (_callbacks.containsKey(requestId)) {
                 _callbacks[requestId]?.call(json);
@@ -65,12 +64,12 @@ class MgoClient {
 
       },
       onDone: () {
-        print('服务器已关闭连接');
+        developer.log('服务器已关闭连接');
         _socket.destroy();
         _connected = false;
       },
       onError: (error) {
-        print('发生错误：$error');
+        developer.log('发生错误：$error');
         _socket.destroy();
         _connected = false;
       },
@@ -80,11 +79,11 @@ class MgoClient {
 
 
   void send(String action, String json, Function(dynamic) onResponse) {
-    print("send action: ${action}, $json");
     _requestId++;
     _callbacks[_requestId] = onResponse;
 
-    // String jsonData = r'{"action":"sign_in","data":"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJtaW5nIiwiaWF0IjoxNzQzNzQzNTg5LCJleHAiOjE3NDQ2MDc1ODl9.sWZICfwQY7qYdyjvwnEqJREObAV7hFbLi4jwKM3XICs", "token":""}';
+    developer.log("${action}, $_requestId,  $json");
+
     List<int> jsonBytes = utf8.encode(json);
     ByteData byteData = ByteData(13 + jsonBytes.length);
     byteData.setUint8(0, 'M'.codeUnitAt(0));

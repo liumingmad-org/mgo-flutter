@@ -52,6 +52,30 @@ class LocalStorage {
     }
   }
 
+    // 保存 Token
+  static Future<void> saveTCPToken(String token) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('game_server_token', token);
+
+    if (token.isNotEmpty) {
+      Global.tcpToken = token;
+    }
+  }
+
+    // 读取 Token
+  static Future<String?> getTCPToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('game_server_token');
+  }
+
+  // 删除 Token（退出登录）
+  static Future<void> deleteTCPToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (await prefs.remove('game_server_token')) {
+      Global.token = '';
+    }
+  }
+
   final _storage = FlutterSecureStorage();
 
   // 保存加密 Token

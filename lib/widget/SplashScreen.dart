@@ -1,10 +1,8 @@
 import 'dart:async';
 import 'dart:developer';
 import 'package:flutter/material.dart';
-import 'package:mgo_client/tcp/mgo_client.dart';
-import 'package:mgo_client/tcp/models/sign_in_resquest.dart';
+import 'package:mgo_client/tcp/models/room.dart';
 import 'package:mgo_client/tcp/models/tcp_request.dart';
-import 'package:mgo_client/tcp/models/tcp_response.dart';
 import 'package:mgo_client/tcp/tcp_service.dart';
 import 'package:mgo_client/utils/Global.dart';
 
@@ -42,7 +40,7 @@ class _SplashScreenState extends State<SplashScreen> {
   void _navigateToHome() {
     _timer?.cancel(); // 取消定时器
     log("splash screen token=${Global.token}");
-    if (Global.isLogin()) {
+    if (Global.isLogin() && Global.isTCPLogin()) {
       Navigator.pushReplacementNamed(context, '/home'); // 替换为主页路由
     } else {
       Navigator.pushReplacementNamed(context, '/sign_in_page'); // 替换为登录页路由

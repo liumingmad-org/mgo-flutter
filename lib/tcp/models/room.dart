@@ -1,11 +1,20 @@
 class Room {
-  final int id;
-  final String title;
-  final String body;
+  final String id;
+  final List<String> players;
 
-  Room({required this.id, required this.title, required this.body});
+  Room({required this.id, required this.players});
 
   factory Room.fromJson(Map<String, dynamic> json) {
-    return Room(id: json['id'], title: json['title'], body: json['body']);
+    return Room(
+      id: json['id'],
+      players: List<String>.from(json['players']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {'id': id, 'players': players};
+
+  @override
+  String toString() {
+    return 'Room{id: $id, players: $players}';
   }
 }

@@ -30,7 +30,7 @@ class TCPRequest<T> {
       'token': token ?? '',
       'data': data != null 
           ? (toJsonT != null ? toJsonT(data!) : data) // 优先使用转换函数
-          : null,
+          : '',
     };
   }
 }

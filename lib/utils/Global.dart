@@ -4,6 +4,7 @@ import 'package:mgo_client/utils/shared_preferences.dart';
 class Global {
   static MyInfo? myInfo;
   static String token = '';
+  static String tcpToken = '';
 
   static void init() {
     LocalStorage.getMyInfo().then((value) {
@@ -13,9 +14,17 @@ class Global {
     LocalStorage.getToken().then((value) {
       token = value ?? '';
     });
+
+    LocalStorage.getTCPToken().then((value) {
+      tcpToken = value ?? '';
+    });
   }
 
   static bool isLogin() {
     return token.isNotEmpty;
+  }
+
+  static bool isTCPLogin() {
+    return tcpToken.isNotEmpty;
   }
 }

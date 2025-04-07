@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:mgo_client/tcp/mgo_client.dart';
+import 'package:mgo_client/tcp/models/room.dart';
 import 'package:mgo_client/tcp/models/sign_in_response.dart';
 import 'package:mgo_client/tcp/models/sign_in_resquest.dart';
 import 'package:mgo_client/tcp/models/tcp_request.dart';
 import 'package:mgo_client/tcp/models/tcp_response.dart';
 import 'package:mgo_client/utils/Global.dart';
+import 'package:mgo_client/utils/shared_preferences.dart';
 
 class TCPService {
   static final TCPService _instance = TCPService._internal();
@@ -22,7 +24,8 @@ class TCPService {
   Future init() async {
     if (_client.isConnected()) return;
 
-    await _client.connect('127.0.0.1', 9001)
+    await _client
+        .connect('127.0.0.1', 9001)
         .then((success) {
           log("connect: $success");
         })
@@ -36,6 +39,8 @@ class TCPService {
         })
         .then((response) {
           log("tcp_service sign_in response=${response.message}");
+          // save tcp token
+          LocalStorage.saveTCPToken(response.data!.token);
         });
   }
 
@@ -50,6 +55,32 @@ class TCPService {
             json,
             (json) => SignInResponse.fromJson(json),
           );
+      completer.complete(response);
+    });
+    return await completer.future;
+  }
+
+  // 登出
+
+  // 创建room
+  // create_room
+
+  // 进入room
+  // enter_room
+
+  // 退出room
+  // exit_room
+
+  // get_room_list
+  Future<TCPResponse<List<Room>>> getRoomList(TCPRequest request) async {
+    Completer<TCPResponse<List<Room>>> completer = Completer();
+    _client.send('get_room_list', jsonEncode(request), (json) {
+      TCPResponse<List<Room>> response = TCPResponse.fromJson(json, (list) {
+        if (list is List) {
+          return list.map((e) => Room.fromJson(e as Map<String, dynamic>)).toList();
+        }
+        return [];
+      });
       completer.complete(response);
     });
     return await completer.future;
