@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:mgo_client/widget/BoardPage.dart';
 import 'package:mgo_client/widget/ProfilePage.dart';
 import 'package:mgo_client/widget/SignInPage.dart';
 import 'package:mgo_client/widget/SignupPage.dart';
@@ -42,6 +43,7 @@ void checkAsset() async {
         '/sign_up_page': (context) => SignUpPage(),
         '/home': (context) => MainPage(),
         '/profile_page': (context) => ProfilePage(),
+        '/board_page': (context) => BoardPage(),
       },
       home: SplashScreen(),
     );
