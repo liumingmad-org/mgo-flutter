@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
@@ -9,8 +8,6 @@ import 'package:mgo_client/utils/shared_preferences.dart';
 import 'package:mgo_client/widget/GameMatchPage.dart';
 import 'package:mgo_client/widget/ProfilePage.dart';
 import 'package:mgo_client/widget/RoomListPage.dart';
-import 'package:mgo_client/widget/TestPage.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});

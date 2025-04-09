@@ -1,7 +1,5 @@
-import 'dart:convert';
 import 'dart:ffi';
 
-import 'package:mgo_client/tcp/models/tcp_response.dart';
 
 const int HEADER_SIZE = 13;
 const String MAGIC_NUMBER = "MOGO";

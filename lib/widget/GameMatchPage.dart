@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
@@ -41,11 +42,12 @@ class GameMatchPage extends StatelessWidget {
   }
 }
 
-class GameMatchItemWidget extends StatelessWidget {
+class GameMatchItemWidget extends StatefulWidget {
   final int index;
   final String title;
   final String subTitle;
   final int playerCount;
+
   const GameMatchItemWidget({
     super.key,
     required this.index,
@@ -54,26 +56,84 @@ class GameMatchItemWidget extends StatelessWidget {
     required this.playerCount,
   });
 
-  void onGameMatch() async {
-    await TCPService()
+  @override
+  State<GameMatchItemWidget> createState() => _GameMatchItemWidgetState();
+}
+
+class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
+  Timer? _timer;
+  late ValueNotifier<int> _waitingNotifier;
+
+  @override
+  void dispose() {
+    _timer?.cancel(); // 防止内存泄漏
+    super.dispose();
+  }
+
+  void onGameMatch(BuildContext context) {
+    TCPService()
         .sendGameMatch(
           TCPRequest<GameMatchRequest>(
             action: 'match_player',
             token: Global.tcpToken,
-            data: GameMatchRequest(level: index),
+            data: GameMatchRequest(level: widget.index),
           ),
         )
         .then((response) {
-          log(response.message);
-          log(response.data.toString());
-          return response;
+          if (response.code == 200) {
+            _waitingNotifier = ValueNotifier(response.data!.waiting_seconds);
+            _showMyDialog(context);
+            _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+              setState(() => _waitingNotifier.value--);
+              if (mounted && _waitingNotifier.value <= 0) {
+                _timer?.cancel();
+                Navigator.pop(context);
+              }
+            });
+          }
         });
+  }
+
+  Future<void> _showMyDialog(BuildContext context) async {
+    return showDialog(
+      context: context,
+      barrierDismissible: false, // 禁止点击背景关闭[4](@ref)
+      builder:
+          (context) => ValueListenableBuilder(
+            valueListenable: _waitingNotifier,
+            builder: (context, value, _) {
+              return AlertDialog(
+                // title: const Text('确认操作'),
+                content: Text('正在匹配对手, 请耐心等待$value秒'),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      _timer?.cancel();
+                      Navigator.pop(context);
+                    }, // 隐藏对话框[2](@ref)
+                    child: const Text('取消'),
+                  ),
+                  // TextButton(
+                  //   onPressed: () {
+                  //     // 执行操作后关闭对话框
+                  //     Navigator.pop(context);
+                  //     ScaffoldMessenger.of(context).showSnackBar(
+                  //       const SnackBar(content: Text('操作已执行'))
+                  //     );
+                  //   },
+                  //   child: const Text('确定'),
+                  // ),
+                ],
+              );
+            },
+          ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => onGameMatch(),
+      onTap: () => onGameMatch(context),
       child: Container(
         color: Colors.grey.shade400,
         height: 70,
@@ -91,8 +151,8 @@ class GameMatchItemWidget extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(title, style: TextStyle(fontSize: 20)),
-                    Text(subTitle, style: TextStyle(fontSize: 12)),
+                    Text(widget.title, style: TextStyle(fontSize: 20)),
+                    Text(widget.subTitle, style: TextStyle(fontSize: 12)),
                   ],
                 ),
               ),
@@ -107,7 +167,7 @@ class GameMatchItemWidget extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(left: 5.0),
                     child: Text(
-                      playerCount.toString(),
+                      widget.playerCount.toString(),
                       style: TextStyle(fontSize: 12),
                     ),
                   ),
