@@ -6,7 +6,7 @@ import 'package:mgo_client/http/api_service.dart';
 import 'package:mgo_client/http/dio_client.dart';
 import 'package:mgo_client/utils/Global.dart';
 import 'package:mgo_client/utils/shared_preferences.dart';
-import 'package:mgo_client/widget/GamePage.dart';
+import 'package:mgo_client/widget/GameMatchPage.dart';
 import 'package:mgo_client/widget/ProfilePage.dart';
 import 'package:mgo_client/widget/RoomListPage.dart';
 import 'package:mgo_client/widget/TestPage.dart';
@@ -30,7 +30,7 @@ class _MyHomePageState extends State<MainPage> {
   var _selectedIndex = 0;
   final List<Widget> _pages = [
     Center(child: RoomListPage()),
-    Center(child: GamePage()),
+    Center(child: GameMatchPage()),
     Center(child: ProfilePage()),
   ];
 

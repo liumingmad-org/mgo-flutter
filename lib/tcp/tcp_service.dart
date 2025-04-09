@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:mgo_client/tcp/mgo_client.dart';
+import 'package:mgo_client/tcp/models/game_match_request.dart';
+import 'package:mgo_client/tcp/models/game_match_response.dart';
 import 'package:mgo_client/tcp/models/get_room_info_response.dart';
 import 'package:mgo_client/tcp/models/get_room_info_resquest.dart';
 import 'package:mgo_client/tcp/models/room.dart';
@@ -98,6 +100,21 @@ class TCPService {
           TCPResponse<GetRoomInfoResponse>.fromJson(
             json,
             (json) => GetRoomInfoResponse.fromJson(json),
+          );
+      completer.complete(response);
+    });
+    return await completer.future;
+  }
+
+  Future<TCPResponse<GameMatchResponse>> sendGameMatch(
+    TCPRequest<GameMatchRequest> request,
+  ) async {
+    Completer<TCPResponse<GameMatchResponse>> completer = Completer();
+    _client.send('match_player', jsonEncode(request), (json) {
+      TCPResponse<GameMatchResponse> response =
+          TCPResponse<GameMatchResponse>.fromJson(
+            json,
+            (json) => GameMatchResponse.fromJson(json),
           );
       completer.complete(response);
     });
