@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:mgo_client/tcp/mgo_client.dart';
+import 'package:mgo_client/tcp/models/get_room_info_response.dart';
+import 'package:mgo_client/tcp/models/get_room_info_resquest.dart';
 import 'package:mgo_client/tcp/models/room.dart';
 import 'package:mgo_client/tcp/models/sign_in_response.dart';
 import 'package:mgo_client/tcp/models/sign_in_resquest.dart';
@@ -81,6 +83,22 @@ class TCPService {
         }
         return [];
       });
+      completer.complete(response);
+    });
+    return await completer.future;
+  }
+
+
+  Future<TCPResponse<GetRoomInfoResponse>> getRoomInfo(
+    TCPRequest<GetRoomInfoResquest> request,
+  ) async {
+    Completer<TCPResponse<GetRoomInfoResponse>> completer = Completer();
+    _client.send('get_room_info', jsonEncode(request), (json) {
+      TCPResponse<GetRoomInfoResponse> response =
+          TCPResponse<GetRoomInfoResponse>.fromJson(
+            json,
+            (json) => GetRoomInfoResponse.fromJson(json),
+          );
       completer.complete(response);
     });
     return await completer.future;

@@ -1,26 +1,27 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:mgo_client/provider/RoomProvider.dart';
 import 'package:mgo_client/tcp/models/room.dart';
 import 'package:mgo_client/tcp/models/tcp_request.dart';
 import 'package:mgo_client/tcp/tcp_service.dart';
 import 'package:mgo_client/utils/Global.dart';
-import 'package:mgo_client/widget/BoardPage.dart';
+import 'package:mgo_client/widget/RoomPage.dart';
+import 'package:provider/provider.dart';
 
 class RoomListPage extends StatelessWidget {
   const RoomListPage({super.key});
 
   Future<List<Room>> fetchRoomList() async {
-    final response = await TCPService().getRoomList(
-      TCPRequest(
-        action: 'get_room_list',
-        token: Global.tcpToken,
+    final response = await TCPService()
+        .getRoomList(
+          TCPRequest(action: 'get_room_list', token: Global.tcpToken),
         )
-    ).then((response){
-      log(response.message);
-      log(response.data.toString());
-      return response;
-    });
+        .then((response) {
+          log(response.message);
+          log(response.data.toString());
+          return response;
+        });
     return response.data ?? [];
   }
 
@@ -52,7 +53,24 @@ class RoomListPage extends StatelessWidget {
               leading: CircleAvatar(child: Text('${room.id}')),
               onTap: () {
                 log("Tapped on room ID: ${room.id}");
-                Navigator.pushNamed(context, '/board_page');
+                // Navigator.pushNamed(context, '/board_page');
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder:
+                        (context) => MultiProvider(
+                          providers: [
+                            ChangeNotifierProvider(
+                              create: (_) => RoomProvider(),
+                            ),
+                          ],
+                          child: RoomPage(),
+                        ),
+                    settings: RouteSettings(
+                      arguments: {'id': room.id},
+                    ),
+                  ),
+                );
                 // Navigator.pushNamed(context, '/sign_up_page');
               },
             );

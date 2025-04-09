@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:mgo_client/provider/RoomProvider.dart';
+import 'package:provider/provider.dart';
 
 class BoardWidget extends StatelessWidget {
+
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -25,7 +28,7 @@ class BoardWidget extends StatelessWidget {
                           : constraints.maxHeight;
                   return CustomPaint(
                     size: Size(val, val),
-                    painter: CirclePainter(),
+                    painter: CirclePainter(context),
                   );
                 },
               ),
@@ -38,6 +41,12 @@ class BoardWidget extends StatelessWidget {
 }
 
 class CirclePainter extends CustomPainter {
+  late final RoomProvider provider;
+  CirclePainter(BuildContext context) {
+    provider = Provider.of<RoomProvider>(context);
+    blackPaint.color = Colors.black;
+  }
+
   final Paint blackPaint =
       Paint()
         ..color = Colors.black;
