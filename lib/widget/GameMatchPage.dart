@@ -1,13 +1,18 @@
 import 'dart:async';
 import 'dart:developer';
+import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
+import 'package:mgo_client/provider/RoomProvider.dart';
 import 'package:mgo_client/tcp/models/game_match_request.dart';
-import 'package:mgo_client/tcp/models/game_match_response.dart';
+import 'package:mgo_client/tcp/models/push_message.dart';
+import 'package:mgo_client/tcp/models/start_game_message.dart';
 import 'package:mgo_client/tcp/models/tcp_request.dart';
-import 'package:mgo_client/tcp/models/tcp_response.dart';
+import 'package:mgo_client/tcp/server_push_handler.dart';
 import 'package:mgo_client/tcp/tcp_service.dart';
 import 'package:mgo_client/utils/Global.dart';
+import 'package:mgo_client/widget/RoomPage.dart';
+import 'package:provider/provider.dart';
 
 class GameMatchPage extends StatelessWidget {
   const GameMatchPage({super.key});
@@ -86,12 +91,58 @@ class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
             _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
               setState(() => _waitingNotifier.value--);
               if (mounted && _waitingNotifier.value <= 0) {
-                _timer?.cancel();
-                Navigator.pop(context);
+                onCancelMatch();
               }
             });
           }
+        })
+        .then((resp) {
+          ServerPushHandler handler = TCPService().getServerPushHandler();
+          // 添加监听，等待服务器匹配成功后，接收start_game事件
+          handler.addMessageListener(
+            PushMessageListener(
+              onStartGame: (msg) {
+                developer.log("PushListener onStartGame");
+                _timer?.cancel();
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder:
+                        (context) => MultiProvider(
+                          providers: [
+                            ChangeNotifierProvider(
+                              create: (_) => RoomProvider(),
+                            ),
+                          ],
+                          child: RoomPage(),
+                        ),
+                    settings: RouteSettings(
+                      arguments: {'id': msg.data?.room.id},
+                    ),
+                  ),
+                );
+
+                TCPService().getServerPushHandler().updateClientState(
+                  ServerPushHandler.CLIENT_STATE_WAITTING_MOVE_OPPONENT,
+                );
+              },
+            ),
+          );
+          handler.updateClientState(
+            ServerPushHandler.CLIENT_STATE_WAITTING_MATCH,
+          );
+          developer.log("add listener");
         });
+  }
+
+  void onCancelMatch() {
+    // TODO: send cancel match request
+    _timer?.cancel();
+    Navigator.pop(context);
+    TCPService().getServerPushHandler().updateClientState(
+      ServerPushHandler.CLIENT_STATE_IDLE,
+    );
   }
 
   Future<void> _showMyDialog(BuildContext context) async {
@@ -108,8 +159,7 @@ class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
                 actions: [
                   TextButton(
                     onPressed: () {
-                      _timer?.cancel();
-                      Navigator.pop(context);
+                      onCancelMatch();
                     }, // 隐藏对话框[2](@ref)
                     child: const Text('取消'),
                   ),

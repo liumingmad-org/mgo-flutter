@@ -12,6 +12,7 @@ import 'package:mgo_client/tcp/models/sign_in_response.dart';
 import 'package:mgo_client/tcp/models/sign_in_resquest.dart';
 import 'package:mgo_client/tcp/models/tcp_request.dart';
 import 'package:mgo_client/tcp/models/tcp_response.dart';
+import 'package:mgo_client/tcp/server_push_handler.dart';
 import 'package:mgo_client/utils/Global.dart';
 import 'package:mgo_client/utils/shared_preferences.dart';
 
@@ -23,6 +24,10 @@ class TCPService {
 
   TCPService._internal() {
     _client = MgoClient();
+  }
+
+  ServerPushHandler getServerPushHandler() {
+    return _client.getServerPushHandler();
   }
 
   Future init() async {

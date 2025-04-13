@@ -9,6 +9,9 @@ const int COMMAND_HEART     =   1;
 const int COMMAND_AUTH      =   2;
 const int COMMAND_QUERY     =   3;
 const int COMMAND_BUSSNESS  =   4;
+const int COMMAND_SERVER_PUSH  =   5;
+
+
 
 class ProtocolHeader {
   // MOGO

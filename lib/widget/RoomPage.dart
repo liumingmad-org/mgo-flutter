@@ -18,7 +18,7 @@ class _RoomPageState extends State<RoomPage> {
     return await Future.delayed(Duration(milliseconds: 10), () {
       return Room(
         id: '1',
-        players: ['1', '2', '3'],
+        players: [],
       );
     });
   }

@@ -4,12 +4,19 @@ import 'dart:typed_data';
 import 'dart:developer' as developer;
 
 import 'package:mgo_client/tcp/protocol_parser.dart';
+import 'package:mgo_client/tcp/server_push_handler.dart';
 
 class MgoClient {
+
   late Socket _socket;
 
   final ProtocolParser _parser = ProtocolParser();
   List<int> _buffer = [];
+
+  ServerPushHandler _serverPushHandler = ServerPushHandler();
+  ServerPushHandler getServerPushHandler() {
+    return _serverPushHandler;
+  }
 
   int _requestId = 0;
   final Map<int, Function(dynamic)> _callbacks = {};
@@ -48,14 +55,28 @@ class MgoClient {
                 HEADER_SIZE,
                 HEADER_SIZE + header.dataLength,
               );
-              final json = jsonDecode(utf8.decode(respData));
-              developer.log("${header.serialNumber} $json");
+              final jsonStr = utf8.decode(respData);
+              developer.log("${header.serialNumber} $jsonStr");
+              final json = jsonDecode(jsonStr);
+
               int requestId = header.serialNumber;
               if (_callbacks.containsKey(requestId)) {
                 _callbacks[requestId]?.call(json);
                 _callbacks.remove(requestId);
               }
+
+            } else if (header.command == COMMAND_SERVER_PUSH) {
+              List<int> respData = _buffer.sublist(
+                HEADER_SIZE,
+                HEADER_SIZE + header.dataLength,
+              );
+              final jsonStr = utf8.decode(respData);
+              developer.log("server push: ${header.serialNumber} $jsonStr");
+
+              final json = jsonDecode(jsonStr);
+              _serverPushHandler.run(json);
             }
+
             // 删除处理过的数据
             _buffer = _buffer.sublist(HEADER_SIZE + header.dataLength);
           }
