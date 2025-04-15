@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:mgo_client/provider/RoomProvider.dart';
+import 'package:mgo_client/provider/RoomTimerProvider.dart';
 import 'package:mgo_client/tcp/models/game_match_request.dart';
 import 'package:mgo_client/tcp/models/tcp_request.dart';
 import 'package:mgo_client/tcp/server_push_handler.dart';
@@ -111,9 +112,8 @@ class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
                     builder:
                         (context) => MultiProvider(
                           providers: [
-                            ChangeNotifierProvider(
-                              create: (context) => RoomProvider(msg.data!.room),
-                            ),
+                            ChangeNotifierProvider(create: (context) => RoomProvider(msg.data!.room)),
+                            ChangeNotifierProvider(create: (context) => RoomTimerProvider(msg.data!.room)),
                           ],
                           child: RoomPage(),
                         ),

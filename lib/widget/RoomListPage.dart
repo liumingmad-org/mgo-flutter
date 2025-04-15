@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:mgo_client/provider/RoomProvider.dart';
+import 'package:mgo_client/provider/RoomTimerProvider.dart';
 import 'package:mgo_client/tcp/models/room.dart';
 import 'package:mgo_client/tcp/models/tcp_request.dart';
 import 'package:mgo_client/tcp/tcp_service.dart';
@@ -23,6 +24,27 @@ class RoomListPage extends StatelessWidget {
           return response;
         });
     return response.data ?? [];
+  }
+
+  void onTapItem(BuildContext context, Room room) {
+    // request server to enter room
+    // if success, navigate to room page
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder:
+            (context) => MultiProvider(
+              providers: [
+                ChangeNotifierProvider(create: (context) => RoomProvider(room)),
+                ChangeNotifierProvider(
+                  create: (context) => RoomTimerProvider(room),
+                ),
+              ],
+              child: RoomPage(),
+            ),
+        settings: RouteSettings(arguments: {'id': room.id}),
+      ),
+    );
   }
 
   // This widget is the root of your application.
@@ -52,26 +74,7 @@ class RoomListPage extends StatelessWidget {
               subtitle: Text('${room.players.length} players'),
               leading: CircleAvatar(child: Text('${room.id}')),
               onTap: () {
-                log("Tapped on room ID: ${room.id}");
-                // Navigator.pushNamed(context, '/board_page');
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder:
-                        (context) => MultiProvider(
-                          providers: [
-                            ChangeNotifierProvider(
-                              create: (_) => RoomProvider(room),
-                            ),
-                          ],
-                          child: RoomPage(),
-                        ),
-                    settings: RouteSettings(
-                      arguments: {'id': room.id},
-                    ),
-                  ),
-                );
-                // Navigator.pushNamed(context, '/sign_up_page');
+                onTapItem(context, room);
               },
             );
           },

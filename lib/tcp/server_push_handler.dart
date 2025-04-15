@@ -28,6 +28,10 @@ class ServerPushHandler {
     _clientState = state;
   }
 
+  int getClientState() {
+    return _clientState;
+  }
+
   PushMessageListener? _messageListener;
   void addMessageListener(PushMessageListener listener) {
     _messageListener = listener;

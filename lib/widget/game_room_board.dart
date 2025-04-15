@@ -5,9 +5,9 @@ import 'package:mgo_client/provider/RoomProvider.dart';
 import 'package:provider/provider.dart';
 
 class BoardWidget extends StatelessWidget {
-
   @override
   Widget build(BuildContext context) {
+    final RoomProvider provider = Provider.of<RoomProvider>(context);
     return Expanded(
       flex: 65,
       child: Container(
@@ -21,6 +21,7 @@ class BoardWidget extends StatelessWidget {
               height: double.infinity,
             ),
             Container(
+              // alignment: Alignment.center,
               margin: EdgeInsets.all(30.0), // 四周均设置10像素的外边距
               child: LayoutBuilder(
                 builder: (BuildContext context, BoxConstraints constraints) {
@@ -28,9 +29,14 @@ class BoardWidget extends StatelessWidget {
                       constraints.maxHeight > constraints.maxWidth
                           ? constraints.maxWidth
                           : constraints.maxHeight;
-                  return CustomPaint(
-                    size: Size(val, val),
-                    painter: CirclePainter(context),
+                  return GestureDetector(
+                    onTapDown: (TapDownDetails details) {
+                      provider.onTapDown(val, details.localPosition.dx, details.localPosition.dy);
+                    },
+                    child: CustomPaint(
+                      size: Size(val, val),
+                      painter: CirclePainter(context),
+                    ),
                   );
                 },
               ),
@@ -73,7 +79,7 @@ class CirclePainter extends CustomPainter {
   void drawStar(Canvas canvas, Size size) {
     final Paint paint = Paint();
     paint.color = Colors.black;
-    paint.style = PaintingStyle.fill;    
+    paint.style = PaintingStyle.fill;
 
     double oneWidth = size.width / 18;
     final double radius = oneWidth / 4;
@@ -122,7 +128,7 @@ class CirclePainter extends CustomPainter {
 
     final Paint paint = Paint();
     paint.color = Colors.black;
-    paint.style = PaintingStyle.fill; 
+    paint.style = PaintingStyle.fill;
 
     double oneWidth = size.width / 18;
     final double radius = oneWidth / 2;
