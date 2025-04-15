@@ -112,7 +112,7 @@ class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
                         (context) => MultiProvider(
                           providers: [
                             ChangeNotifierProvider(
-                              create: (_) => RoomProvider(),
+                              create: (context) => RoomProvider(msg.data!.room),
                             ),
                           ],
                           child: RoomPage(),

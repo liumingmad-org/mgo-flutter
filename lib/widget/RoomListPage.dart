@@ -61,7 +61,7 @@ class RoomListPage extends StatelessWidget {
                         (context) => MultiProvider(
                           providers: [
                             ChangeNotifierProvider(
-                              create: (_) => RoomProvider(),
+                              create: (_) => RoomProvider(room),
                             ),
                           ],
                           child: RoomPage(),

@@ -12,8 +12,11 @@ class RoomPage extends StatefulWidget {
 }
 
 class _RoomPageState extends State<RoomPage> {
-  // 通过roomid 获取房间信息
+
   Future<Room> fetchRoomInfo(BuildContext context) async {
+    // 如果是棋手
+    
+    // 如果是观众
   //  final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>;
   //  args['title']
     return await Future.delayed(Duration(milliseconds: 10), () {

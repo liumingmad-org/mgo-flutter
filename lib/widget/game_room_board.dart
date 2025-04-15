@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:flutter/material.dart';
 import 'package:mgo_client/provider/RoomProvider.dart';
 import 'package:provider/provider.dart';
@@ -44,81 +46,108 @@ class CirclePainter extends CustomPainter {
   late final RoomProvider provider;
   CirclePainter(BuildContext context) {
     provider = Provider.of<RoomProvider>(context);
-    blackPaint.color = Colors.black;
   }
 
-  final Paint blackPaint =
-      Paint()
-        ..color = Colors.black;
-
   void drawLine(Canvas canvas, Size size) {
-    blackPaint.style = PaintingStyle.stroke;
-    blackPaint.strokeWidth = 2.0;
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), blackPaint);
+    final Paint paint = Paint();
+    paint.color = Colors.black;
+    paint.style = PaintingStyle.stroke;
 
-    blackPaint.strokeWidth = 1.0;
+    paint.strokeWidth = 2.0;
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), paint);
+
+    paint.strokeWidth = 1.0;
     double subWidth = size.width / 18;
 
     for (int i = 1; i < 18; i++) {
       double dx = i * subWidth;
-      canvas.drawLine(Offset(dx, 0), Offset(dx, size.height), blackPaint);
+      canvas.drawLine(Offset(dx, 0), Offset(dx, size.height), paint);
     }
 
     for (int i = 1; i < 18; i++) {
       double dy = i * subWidth;
-      canvas.drawLine(Offset(0, dy), Offset(size.height, dy), blackPaint);
+      canvas.drawLine(Offset(0, dy), Offset(size.height, dy), paint);
     }
   }
 
   void drawStar(Canvas canvas, Size size) {
-    blackPaint.style = PaintingStyle.fill;
+    final Paint paint = Paint();
+    paint.color = Colors.black;
+    paint.style = PaintingStyle.fill;    
+
     double oneWidth = size.width / 18;
     final double radius = oneWidth / 4;
     double x, y;
 
     x = oneWidth * 3;
     y = oneWidth * 3;
-    canvas.drawCircle(Offset(x, y), radius, blackPaint);
+    canvas.drawCircle(Offset(x, y), radius, paint);
 
     x = oneWidth * 9;
     y = oneWidth * 3;
-    canvas.drawCircle(Offset(x, y), radius, blackPaint);
+    canvas.drawCircle(Offset(x, y), radius, paint);
 
     x = oneWidth * 15;
     y = oneWidth * 3;
-    canvas.drawCircle(Offset(x, y), radius, blackPaint);
+    canvas.drawCircle(Offset(x, y), radius, paint);
 
     x = oneWidth * 3;
     y = oneWidth * 9;
-    canvas.drawCircle(Offset(x, y), radius, blackPaint);
+    canvas.drawCircle(Offset(x, y), radius, paint);
 
     x = oneWidth * 9;
     y = oneWidth * 9;
-    canvas.drawCircle(Offset(x, y), radius, blackPaint);
+    canvas.drawCircle(Offset(x, y), radius, paint);
 
     x = oneWidth * 15;
     y = oneWidth * 9;
-    canvas.drawCircle(Offset(x, y), radius, blackPaint);
+    canvas.drawCircle(Offset(x, y), radius, paint);
 
     x = oneWidth * 3;
     y = oneWidth * 15;
-    canvas.drawCircle(Offset(x, y), radius, blackPaint);
+    canvas.drawCircle(Offset(x, y), radius, paint);
 
     x = oneWidth * 9;
     y = oneWidth * 15;
-    canvas.drawCircle(Offset(x, y), radius, blackPaint);
+    canvas.drawCircle(Offset(x, y), radius, paint);
 
     x = oneWidth * 15;
     y = oneWidth * 15;
-    canvas.drawCircle(Offset(x, y), radius, blackPaint);
+    canvas.drawCircle(Offset(x, y), radius, paint);
+  }
+
+  void drawStone(Canvas canvas, Size size) {
+    List<List<int>> board = provider.board;
+    int boardSize = board.length;
+
+    final Paint paint = Paint();
+    paint.color = Colors.black;
+    paint.style = PaintingStyle.fill; 
+
+    double oneWidth = size.width / 18;
+    final double radius = oneWidth / 2;
+
+    for (int i = 0; i < boardSize; i++) {
+      for (int j = 0; j < boardSize; j++) {
+        if (board[i][j] == 'B'.codeUnitAt(0)) {
+          paint.color = Colors.black;
+        } else if (board[i][j] == 'W'.codeUnitAt(0)) {
+          paint.color = Colors.white;
+        } else {
+          continue;
+        }
+        double x = oneWidth * i;
+        double y = oneWidth * j;
+        canvas.drawCircle(Offset(x, y), radius, paint);
+      }
+    }
   }
 
   @override
   void paint(Canvas canvas, Size size) {
     drawLine(canvas, size);
     drawStar(canvas, size);
-
-    // draw stone
+    drawStone(canvas, size);
   }
 
   @override
