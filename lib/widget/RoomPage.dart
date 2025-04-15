@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mgo_client/tcp/models/board.dart';
 import 'package:mgo_client/tcp/models/room.dart';
 import 'package:mgo_client/widget/game_room_board.dart';
 import 'package:mgo_client/widget/game_room_chat.dart';
@@ -19,6 +20,7 @@ class _RoomPageState extends State<RoomPage> {
       return Room(
         id: '1',
         players: [],
+        board: Board(width: 19, height: 19, data: ''),
       );
     });
   }

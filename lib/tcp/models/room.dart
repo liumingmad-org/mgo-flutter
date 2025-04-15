@@ -1,10 +1,12 @@
+import 'package:mgo_client/tcp/models/board.dart';
 import 'package:mgo_client/tcp/models/player.dart';
 
 class Room {
   final String id;
   final List<Player> players;
+  final Board board;
 
-  Room({required this.id, required this.players});
+  Room({required this.id, required this.players, required this.board});
 
   factory Room.fromJson(Map<String, dynamic> json) {
     return Room(
@@ -12,6 +14,7 @@ class Room {
       players: (json['players'] as List)
           .map((item) => Player.fromJson(item))
           .toList(),
+      board: Board.fromJson(json['board']),
     );
   }
 
@@ -19,6 +22,7 @@ class Room {
     return {
       'id': id,
       'players': players.map((p) => p.toJson()).toList(),
+      'board': board,
     };
   }
 }

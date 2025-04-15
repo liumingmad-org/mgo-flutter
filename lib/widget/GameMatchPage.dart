@@ -5,8 +5,6 @@ import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 import 'package:mgo_client/provider/RoomProvider.dart';
 import 'package:mgo_client/tcp/models/game_match_request.dart';
-import 'package:mgo_client/tcp/models/push_message.dart';
-import 'package:mgo_client/tcp/models/start_game_message.dart';
 import 'package:mgo_client/tcp/models/tcp_request.dart';
 import 'package:mgo_client/tcp/server_push_handler.dart';
 import 'package:mgo_client/tcp/tcp_service.dart';
@@ -102,9 +100,11 @@ class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
           handler.addMessageListener(
             PushMessageListener(
               onStartGame: (msg) {
+
                 developer.log("PushListener onStartGame");
                 _timer?.cancel();
                 Navigator.pop(context);
+
                 Navigator.push(
                   context,
                   MaterialPageRoute(

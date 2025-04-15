@@ -34,16 +34,16 @@ class ServerPushHandler {
   }
 
   void run(dynamic json) {
-    PushMessage<StartGameData> pmsg = PushMessage.fromJson(
-      json,
-      (dynamic j) => StartGameData.fromJson(j),
-    );
 
     switch (_clientState) {
       case CLIENT_STATE_IDLE:
         break;
 
       case CLIENT_STATE_WAITTING_MATCH:
+        PushMessage<StartGameData> pmsg = PushMessage.fromJson(
+          json,
+          (dynamic j) => StartGameData.fromJson(j),
+        );
         if (pmsg.action == 'start_game') {
           _messageListener?.onStartGame?.call(pmsg);
         }
