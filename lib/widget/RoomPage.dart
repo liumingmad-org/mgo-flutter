@@ -4,34 +4,58 @@ import 'package:flutter/material.dart';
 import 'package:mgo_client/provider/RoomProvider.dart';
 import 'package:mgo_client/provider/RoomTimerProvider.dart';
 import 'package:mgo_client/tcp/models/board.dart';
+import 'package:mgo_client/tcp/models/exit_room_request.dart';
+import 'package:mgo_client/tcp/models/get_room_info_resquest.dart';
 import 'package:mgo_client/tcp/models/player.dart';
 import 'package:mgo_client/tcp/models/room.dart';
+import 'package:mgo_client/tcp/models/tcp_request.dart';
+import 'package:mgo_client/tcp/tcp_service.dart';
+import 'package:mgo_client/utils/Global.dart';
 import 'package:mgo_client/widget/game_room_board.dart';
 import 'package:mgo_client/widget/game_room_chat.dart';
 import 'package:mgo_client/widget/game_room_player_info.dart';
 import 'package:provider/provider.dart';
 
 class RoomPage extends StatefulWidget {
-
   @override
   State<RoomPage> createState() => _RoomPageState();
 }
 
 class _RoomPageState extends State<RoomPage> {
-
   Future<Room> fetchRoomInfo(BuildContext context) async {
     // 如果是棋手
 
     // 如果是观众
-  //  final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>;
-  //  args['title']
-    return await Future.delayed(Duration(milliseconds: 10), () {
-      return Room(
-        id: '1',
-        players: [],
-        board: Board(width: 19, height: 19, data: ''),
-      );
+    final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>;
+    String roomId = args['room_id'];
+   final response = await TCPService().getRoomInfo(
+      TCPRequest(
+        action: 'get_room_info',
+        token: Global.tcpToken,
+        data: GetRoomInfoResquest(room_id: roomId),
+      ),
+    )
+    .then((response) {
+      developer.log(response.message);
+      developer.log(response.data.toString());
+      return response;
     });
+    return response.data as Room;
+  }
+
+  void onBackPressed(BuildContext context, String roomId) async {
+    Navigator.pop(context);
+    await TCPService()
+        .exitRoom(
+          TCPRequest(
+            action: 'exit_room',
+            token: Global.tcpToken,
+            data: ExitRoomRequest(room_id: roomId),
+          ),
+        )
+        .then((resp) {
+          developer.log("exit room: ${resp.message}");
+        });
   }
 
   @override
@@ -52,7 +76,15 @@ class _RoomPageState extends State<RoomPage> {
         }
 
         return Scaffold(
-          appBar: AppBar(title: Text('Room Board')),
+          appBar: AppBar(
+            title: Text('Room Board'),
+            leading: IconButton(
+              icon: Icon(Icons.arrow_back),
+              onPressed: () {
+                onBackPressed(context, snapshot.data!.id);
+              },
+            ),
+          ),
           body: Row(
             children: [
               // left

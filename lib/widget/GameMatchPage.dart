@@ -118,7 +118,7 @@ class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
                           child: RoomPage(),
                         ),
                     settings: RouteSettings(
-                      arguments: {'id': msg.data?.room.id},
+                      arguments: {'room_id': msg.data?.room.id},
                     ),
                   ),
                 );

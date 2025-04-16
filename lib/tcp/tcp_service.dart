@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:mgo_client/tcp/mgo_client.dart';
+import 'package:mgo_client/tcp/models/enter_room_request.dart';
+import 'package:mgo_client/tcp/models/exit_room_request.dart';
 import 'package:mgo_client/tcp/models/game_match_request.dart';
 import 'package:mgo_client/tcp/models/game_match_response.dart';
 import 'package:mgo_client/tcp/models/get_room_info_response.dart';
@@ -71,14 +73,37 @@ class TCPService {
 
   // 登出
 
-  // 创建room
-  // create_room
-
   // 进入room
   // enter_room
+  Future<TCPResponse<Room>> enterRoom(
+    TCPRequest<EnterRoomRequest> request,
+  ) async {
+    Completer<TCPResponse<Room>> completer = Completer();
+    _client.send('enter_room', jsonEncode(request), (json) {
+      TCPResponse<Room> response = TCPResponse<Room>.fromJson(
+        json,
+        (json) => Room.fromJson(json),
+      );
+      completer.complete(response);
+    });
+    return await completer.future;
+  }
 
   // 退出room
   // exit_room
+  Future<TCPResponse> exitRoom(
+    TCPRequest<ExitRoomRequest> request,
+  ) async {
+    Completer<TCPResponse> completer = Completer();
+    _client.send('exit_room', jsonEncode(request), (json) {
+      TCPResponse response = TCPResponse.fromJson(
+        json,
+        null
+      );
+      completer.complete(response);
+    });
+    return await completer.future;
+  }
 
   // get_room_list
   Future<TCPResponse<List<Room>>> getRoomList(TCPRequest request) async {
@@ -86,7 +111,9 @@ class TCPService {
     _client.send('get_room_list', jsonEncode(request), (json) {
       TCPResponse<List<Room>> response = TCPResponse.fromJson(json, (list) {
         if (list is List) {
-          return list.map((e) => Room.fromJson(e as Map<String, dynamic>)).toList();
+          return list
+              .map((e) => Room.fromJson(e as Map<String, dynamic>))
+              .toList();
         }
         return [];
       });
@@ -95,16 +122,15 @@ class TCPService {
     return await completer.future;
   }
 
-
-  Future<TCPResponse<GetRoomInfoResponse>> getRoomInfo(
+  Future<TCPResponse<Room>> getRoomInfo(
     TCPRequest<GetRoomInfoResquest> request,
   ) async {
-    Completer<TCPResponse<GetRoomInfoResponse>> completer = Completer();
+    Completer<TCPResponse<Room>> completer = Completer();
     _client.send('get_room_info', jsonEncode(request), (json) {
-      TCPResponse<GetRoomInfoResponse> response =
-          TCPResponse<GetRoomInfoResponse>.fromJson(
+      TCPResponse<Room> response =
+          TCPResponse<Room>.fromJson(
             json,
-            (json) => GetRoomInfoResponse.fromJson(json),
+            (json) => Room.fromJson(json),
           );
       completer.complete(response);
     });

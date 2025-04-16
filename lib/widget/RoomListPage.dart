@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:mgo_client/provider/RoomProvider.dart';
 import 'package:mgo_client/provider/RoomTimerProvider.dart';
+import 'package:mgo_client/tcp/models/enter_room_request.dart';
 import 'package:mgo_client/tcp/models/room.dart';
 import 'package:mgo_client/tcp/models/tcp_request.dart';
 import 'package:mgo_client/tcp/tcp_service.dart';
@@ -26,25 +27,35 @@ class RoomListPage extends StatelessWidget {
     return response.data ?? [];
   }
 
-  void onTapItem(BuildContext context, Room room) {
-    // request server to enter room
-    // if success, navigate to room page
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder:
-            (context) => MultiProvider(
-              providers: [
-                ChangeNotifierProvider(create: (context) => RoomProvider(room)),
-                ChangeNotifierProvider(
-                  create: (context) => RoomTimerProvider(room),
-                ),
-              ],
-              child: RoomPage(),
+  void onTapItem(BuildContext context, Room room) async {
+    await TCPService()
+        .enterRoom(
+          TCPRequest(
+            action: 'enter_room',
+            token: Global.tcpToken,
+            data: EnterRoomRequest(room_id: room.id),
+          ),
+        )
+        .then((resp) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder:
+                  (context) => MultiProvider(
+                    providers: [
+                      ChangeNotifierProvider(
+                        create: (context) => RoomProvider(room),
+                      ),
+                      ChangeNotifierProvider(
+                        create: (context) => RoomTimerProvider(room),
+                      ),
+                    ],
+                    child: RoomPage(),
+                  ),
+              settings: RouteSettings(arguments: {'room_id': room.id}),
             ),
-        settings: RouteSettings(arguments: {'id': room.id}),
-      ),
-    );
+          );
+        });
   }
 
   // This widget is the root of your application.
