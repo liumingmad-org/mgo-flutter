@@ -7,7 +7,6 @@ import 'package:mgo_client/tcp/models/enter_room_request.dart';
 import 'package:mgo_client/tcp/models/exit_room_request.dart';
 import 'package:mgo_client/tcp/models/game_match_request.dart';
 import 'package:mgo_client/tcp/models/game_match_response.dart';
-import 'package:mgo_client/tcp/models/get_room_info_response.dart';
 import 'package:mgo_client/tcp/models/get_room_info_resquest.dart';
 import 'package:mgo_client/tcp/models/room.dart';
 import 'package:mgo_client/tcp/models/sign_in_response.dart';

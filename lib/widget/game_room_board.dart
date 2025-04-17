@@ -1,13 +1,13 @@
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
-import 'package:mgo_client/provider/RoomProvider.dart';
+import 'package:mgo_client/provider/RoomBoardNotifier.dart';
 import 'package:provider/provider.dart';
 
 class BoardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final RoomProvider provider = Provider.of<RoomProvider>(context);
+    final RoomBoardNotifier provider = Provider.of<RoomBoardNotifier>(context, listen: false);
     return Expanded(
       flex: 65,
       child: Container(
@@ -49,9 +49,9 @@ class BoardWidget extends StatelessWidget {
 }
 
 class CirclePainter extends CustomPainter {
-  late final RoomProvider provider;
+  late final RoomBoardNotifier provider;
   CirclePainter(BuildContext context) {
-    provider = Provider.of<RoomProvider>(context);
+    provider = Provider.of<RoomBoardNotifier>(context);
   }
 
   void drawLine(Canvas canvas, Size size) {

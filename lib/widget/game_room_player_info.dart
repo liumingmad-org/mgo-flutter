@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:mgo_client/provider/RoomTimerProvider.dart';
+import 'package:mgo_client/provider/RoomTimerNotifier.dart';
 import 'package:provider/provider.dart';
 
 class BoardPlayerInfoWidget extends StatelessWidget {
@@ -7,7 +7,7 @@ class BoardPlayerInfoWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    RoomTimerProvider provider = Provider.of<RoomTimerProvider>(context);
+    RoomTimerNotifier provider = Provider.of<RoomTimerNotifier>(context);
     return Container(
       child: Container(
         margin: EdgeInsets.all(10.0),

@@ -1,12 +1,10 @@
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
-import 'package:mgo_client/provider/RoomProvider.dart';
-import 'package:mgo_client/provider/RoomTimerProvider.dart';
-import 'package:mgo_client/tcp/models/board.dart';
+import 'package:mgo_client/provider/RoomBoardNotifier.dart';
+import 'package:mgo_client/provider/RoomTimerNotifier.dart';
 import 'package:mgo_client/tcp/models/exit_room_request.dart';
 import 'package:mgo_client/tcp/models/get_room_info_resquest.dart';
-import 'package:mgo_client/tcp/models/player.dart';
 import 'package:mgo_client/tcp/models/room.dart';
 import 'package:mgo_client/tcp/models/tcp_request.dart';
 import 'package:mgo_client/tcp/tcp_service.dart';
@@ -23,12 +21,16 @@ class RoomPage extends StatefulWidget {
 
 class _RoomPageState extends State<RoomPage> {
   Future<Room> fetchRoomInfo(BuildContext context) async {
-    // 如果是棋手
-
-    // 如果是观众
     final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>;
+    // 如果是观众
+    if (args['guest']) {
+
+    } else { // 如果是棋手
+
+    }
+
     String roomId = args['room_id'];
-   final response = await TCPService().getRoomInfo(
+    final response = await TCPService().getRoomInfo(
       TCPRequest(
         action: 'get_room_info',
         token: Global.tcpToken,
@@ -36,8 +38,10 @@ class _RoomPageState extends State<RoomPage> {
       ),
     )
     .then((response) {
-      developer.log(response.message);
-      developer.log(response.data.toString());
+      RoomBoardNotifier boardNotifier = Provider.of<RoomBoardNotifier>(context, listen: false);
+      boardNotifier.init(response.data as Room);
+      RoomTimerNotifier timerNotifier = Provider.of<RoomTimerNotifier>(context, listen: false);
+      timerNotifier.init(response.data as Room);
       return response;
     });
     return response.data as Room;

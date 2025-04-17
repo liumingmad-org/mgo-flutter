@@ -7,7 +7,7 @@ import 'package:mgo_client/tcp/server_push_handler.dart';
 import 'package:mgo_client/tcp/tcp_service.dart';
 import 'package:mgo_client/utils/Global.dart';
 
-class RoomTimerProvider with ChangeNotifier {
+class RoomTimerNotifier with ChangeNotifier {
   late Room _data;
   Room get data => _data;
 
@@ -35,7 +35,9 @@ class RoomTimerProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  RoomTimerProvider(Room room) {
+  RoomTimerNotifier();
+
+  void init(Room room) {
     _data = room;
     // _selfColor = room.players.firstWhere((player) => player.id == Global.myInfo!.id, orElse: () => Player()).color;
   }
@@ -49,20 +51,20 @@ class RoomTimerProvider with ChangeNotifier {
   void startTimer() {
     _timer?.cancel();
     _timer = Timer.periodic(Duration(seconds: 1), (timer) {
-      ServerPushHandler handler = TCPService().getServerPushHandler();
-      if (handler.getClientState() == ServerPushHandler.CLIENT_STATE_WAITTING_MOVE_SELF) {
-        if (_selfColor == 'B') {
-          setBlackTime(_blackTime - 1);
-        } else {
-          setWhiteTime(_whiteTime - 1);
-        }
-      } else if (handler.getClientState() == ServerPushHandler.CLIENT_STATE_WAITTING_MOVE_OPPONENT) {
-        if (_selfColor == 'B') {
-          setWhiteTime(_whiteTime - 1);
-        } else {
-          setBlackTime(_blackTime - 1);
-        }
-      }
+    //   ServerPushHandler handler = TCPService().getServerPushHandler();
+    //   if (handler.getClientState() == ServerPushHandler.CLIENT_STATE_WAITTING_MOVE_SELF) {
+    //     if (_selfColor == 'B') {
+    //       setBlackTime(_blackTime - 1);
+    //     } else {
+    //       setWhiteTime(_whiteTime - 1);
+    //     }
+    //   } else if (handler.getClientState() == ServerPushHandler.CLIENT_STATE_WAITTING_MOVE_OPPONENT) {
+    //     if (_selfColor == 'B') {
+    //       setWhiteTime(_whiteTime - 1);
+    //     } else {
+    //       setBlackTime(_blackTime - 1);
+    //     }
+    //   }
     });
   }
 

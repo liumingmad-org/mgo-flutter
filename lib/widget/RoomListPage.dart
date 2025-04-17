@@ -1,8 +1,8 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:mgo_client/provider/RoomProvider.dart';
-import 'package:mgo_client/provider/RoomTimerProvider.dart';
+import 'package:mgo_client/provider/RoomBoardNotifier.dart';
+import 'package:mgo_client/provider/RoomTimerNotifier.dart';
 import 'package:mgo_client/tcp/models/enter_room_request.dart';
 import 'package:mgo_client/tcp/models/room.dart';
 import 'package:mgo_client/tcp/models/tcp_request.dart';
@@ -44,15 +44,18 @@ class RoomListPage extends StatelessWidget {
                   (context) => MultiProvider(
                     providers: [
                       ChangeNotifierProvider(
-                        create: (context) => RoomProvider(room),
+                        create: (context) => RoomBoardNotifier(),
                       ),
                       ChangeNotifierProvider(
-                        create: (context) => RoomTimerProvider(room),
+                        create: (context) => RoomTimerNotifier(),
                       ),
                     ],
                     child: RoomPage(),
                   ),
-              settings: RouteSettings(arguments: {'room_id': room.id}),
+              settings: RouteSettings(arguments: {
+                'room_id': room.id,
+                'guest': true,
+                }),
             ),
           );
         });
