@@ -8,6 +8,7 @@ import 'package:mgo_client/tcp/models/exit_room_request.dart';
 import 'package:mgo_client/tcp/models/game_match_request.dart';
 import 'package:mgo_client/tcp/models/game_match_response.dart';
 import 'package:mgo_client/tcp/models/get_room_info_resquest.dart';
+import 'package:mgo_client/tcp/models/move_request.dart';
 import 'package:mgo_client/tcp/models/room.dart';
 import 'package:mgo_client/tcp/models/sign_in_response.dart';
 import 'package:mgo_client/tcp/models/sign_in_resquest.dart';
@@ -150,4 +151,16 @@ class TCPService {
     });
     return await completer.future;
   }
+
+  // 落子
+   Future<TCPResponse> postMove(
+    TCPRequest<MoveRequest> request,
+  ) async {
+    Completer<TCPResponse> completer = Completer();
+    _client.send('move', jsonEncode(request), (json) {
+      TCPResponse response = TCPResponse.fromJson(json, null);
+      completer.complete(response);
+    });
+    return await completer.future;
+  } 
 }

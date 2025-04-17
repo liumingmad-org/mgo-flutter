@@ -8,6 +8,8 @@ import 'package:mgo_client/tcp/tcp_service.dart';
 import 'package:mgo_client/utils/Global.dart';
 
 class RoomTimerNotifier with ChangeNotifier {
+  late BuildContext _context;
+
   late Room _data;
   Room get data => _data;
 
@@ -37,7 +39,8 @@ class RoomTimerNotifier with ChangeNotifier {
 
   RoomTimerNotifier();
 
-  void init(Room room) {
+  void init(BuildContext context, Room room) {
+    _context = context;
     _data = room;
     // _selfColor = room.players.firstWhere((player) => player.id == Global.myInfo!.id, orElse: () => Player()).color;
   }

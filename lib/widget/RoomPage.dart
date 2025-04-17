@@ -39,9 +39,9 @@ class _RoomPageState extends State<RoomPage> {
     )
     .then((response) {
       RoomBoardNotifier boardNotifier = Provider.of<RoomBoardNotifier>(context, listen: false);
-      boardNotifier.init(response.data as Room);
+      boardNotifier.init(context, response.data as Room);
       RoomTimerNotifier timerNotifier = Provider.of<RoomTimerNotifier>(context, listen: false);
-      timerNotifier.init(response.data as Room);
+      timerNotifier.init(context, response.data as Room);
       return response;
     });
     return response.data as Room;

@@ -18,6 +18,14 @@ class Stone {
     );
   }
 
+  toJson() {
+    return {
+      'x': x,
+      'y': y,
+      'color': color,
+    };
+  }
+
 }
 
 class MoveData {

@@ -1,37 +1,47 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
+import 'package:mgo_client/tcp/models/move_message.dart';
+import 'package:mgo_client/tcp/models/move_request.dart';
 import 'package:mgo_client/tcp/models/player.dart';
 import 'package:mgo_client/tcp/models/room.dart';
+import 'package:mgo_client/tcp/models/tcp_request.dart';
 import 'package:mgo_client/tcp/server_push_handler.dart';
 import 'package:mgo_client/tcp/tcp_service.dart';
 import 'package:mgo_client/utils/Global.dart';
+import 'package:mgo_client/widget/child/ToastUtils.dart';
 
 class RoomBoardNotifier with ChangeNotifier {
+  late BuildContext _context;
   late Room _data;
   Room get data => _data;
 
   late List<List<int>> _board;
   List<List<int>> get board => _board;
 
-  late String _color;
-  String get color => _color;
+  late String _selfColor = 'X';
+  String get selfColor => _selfColor;
+
+  late String waittingMoveColor = 'X';
 
   RoomBoardNotifier();
 
-  void init(Room room) {
+  void init(BuildContext context, Room room) {
+    _context = context;
     _data = room;
 
+    waittingMoveColor = 'B';
+
     for (Player player in room.players) {
-      if (player.id == Global.myInfo!.id) {
-        _color = player.color;
+      if (player.id == Global.myInfo!.id.toString()) {
+        _selfColor = player.color;
         break;
       }
     }
 
     TCPService().getServerPushHandler().addMessageListener(
-      PushMessageListener(onMove: (pmsg) {
-      }),
+      PushMessageListener(onMove: (moveData) {}),
     );
 
     initBoard();
@@ -59,10 +69,11 @@ class RoomBoardNotifier with ChangeNotifier {
 
   void onTapDown(double canvasWidth, double ax, double ay) {
     // 检查是否应该自己落子
-
-    // 通知服务器，落子
-    // ServerPushHandler handler = TCPService().getServerPushHandler();
-    // handler.sendMove(x, y);
+    if (waittingMoveColor != _selfColor) {
+      developer.log("please waitting opponent move");
+      ToastUtils.showMacOSToast(_context, "请等待对方落子");
+      return;
+    }
 
     // 点击的位置转换成棋盘坐标
     double oneWidth = canvasWidth / 18;
@@ -71,7 +82,30 @@ class RoomBoardNotifier with ChangeNotifier {
     double valy = ay % oneWidth;
     int y = (ay / oneWidth).toInt() + (valy > oneWidth / 2 ? 1 : 0);
 
-    // 发送落子点到server，成功后，更新棋盘
-    updateBoard(x, y, 'B'.codeUnitAt(0));
+    // 通知服务器，落子
+    TCPService()
+        .postMove(
+          TCPRequest<MoveRequest>(
+            action: 'move',
+            token: Global.tcpToken,
+            data: MoveRequest(
+              room_id: data.id,
+              stone: Stone(x: x, y: y, color: _selfColor),
+            ),
+          ),
+        )
+        .then((resp) {
+          if (resp.code == 200) {
+            updateBoard(x, y, _selfColor.codeUnitAt(0));
+          } else {
+            developer.log('落子失败');
+          }
+        });
+
+    if (_selfColor == 'B') {
+      waittingMoveColor = 'W';
+    } else {
+      waittingMoveColor = 'B';
+    }
   }
 }
