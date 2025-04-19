@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -7,8 +8,8 @@ import 'package:mgo_client/tcp/protocol_parser.dart';
 import 'package:mgo_client/tcp/server_push_handler.dart';
 
 class MgoClient {
-
   late Socket _socket;
+  Timer? _heartbeatTimer;
 
   final ProtocolParser _parser = ProtocolParser();
   List<int> _buffer = [];
@@ -32,6 +33,11 @@ class MgoClient {
     developer.log("连接成功");
     _connected = true;
 
+    // heartbeat
+    _heartbeatTimer = Timer.periodic(Duration(seconds: HEART_BEAT_INTERVAL), (timer) {
+      sendHeartbeat();
+    });
+
     _socket.listen(
       (data) {
         _buffer.addAll(data);
@@ -45,6 +51,12 @@ class MgoClient {
           ProtocolHeader? header = _parser.parseHeader(_buffer, len);
           if (header != null) {
             if (header.command == COMMAND_HEART) {
+              List<int> respData = _buffer.sublist(
+                HEADER_SIZE,
+                HEADER_SIZE + header.dataLength,
+              );
+              final str = utf8.decode(respData);
+              developer.log("server: $str");
 
             } else if (header.command == COMMAND_AUTH) {
 
@@ -82,24 +94,32 @@ class MgoClient {
           }
         }
         _parser.clearInvalidData(_buffer);
-
       },
       onDone: () {
         developer.log('服务器已关闭连接');
         _socket.destroy();
+        _heartbeatTimer?.cancel();
         _connected = false;
       },
       onError: (error) {
         developer.log('发生错误：$error');
         _socket.destroy();
+        _heartbeatTimer?.cancel();
         _connected = false;
       },
     );
     return true;
   }
 
-
   void send(String action, String json, Function(dynamic) onResponse) {
+    writeToServer(COMMAND_BUSSNESS, action, json, onResponse);
+  }
+
+  void sendHeartbeat() {
+    writeToServer(COMMAND_HEART, '', 'ping', (data) {});
+  }
+
+  void writeToServer(int command, String action, String json, Function(dynamic) onResponse) {
     _requestId++;
     _callbacks[_requestId] = onResponse;
 
@@ -113,7 +133,7 @@ class MgoClient {
     byteData.setUint8(3, 'O'.codeUnitAt(0));
     byteData.setUint8(4, 0x01);
     byteData.setUint8(5, 0x01);
-    byteData.setUint8(6, COMMAND_BUSSNESS);
+    byteData.setUint8(6, command);
     byteData.setUint16(7, _requestId, Endian.big);
     byteData.setUint32(9, jsonBytes.length, Endian.big);
     for (int i = 0; i < jsonBytes.length; i++) {

@@ -4,9 +4,10 @@ import 'dart:ffi';
 const int HEADER_SIZE = 13;
 const String MAGIC_NUMBER = "MOGO";
 
-const int HEART_BEAT_INTERVAL = 30 * 1000; // 30s
-const int COMMAND_HEART     =   1;
-const int COMMAND_AUTH      =   2;
+const int HEART_BEAT_INTERVAL = 25 * 1000;
+const int COMMAND_HEART     =   0;
+const int COMMAND_AUTH      =   1;
+const int COMMAND_MOVE      =   2;
 const int COMMAND_QUERY     =   3;
 const int COMMAND_BUSSNESS  =   4;
 const int COMMAND_SERVER_PUSH  =   5;

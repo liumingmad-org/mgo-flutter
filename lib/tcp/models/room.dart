@@ -6,7 +6,18 @@ class Room {
   final List<Player> players;
   final Board board;
 
-  Room({required this.id, required this.players, required this.board});
+  final int moveTime;
+  final int preTime;
+  final int readSecondCount;
+
+  Room({
+    required this.id,
+    required this.players, 
+    required this.board,
+    required this.preTime,
+    required this.moveTime,
+    required this.readSecondCount,
+    });
 
   factory Room.fromJson(Map<String, dynamic> json) {
     return Room(
@@ -15,6 +26,9 @@ class Room {
           .map((item) => Player.fromJson(item))
           .toList(),
       board: Board.fromJson(json['board']),
+      preTime: json['preTime'],
+      moveTime: json['moveTime'],
+      readSecondCount: json['readSecondCount'],
     );
   }
 
@@ -23,6 +37,9 @@ class Room {
       'id': id,
       'players': players.map((p) => p.toJson()).toList(),
       'board': board,
+      'preTime': preTime,
+      'moveTime': moveTime,
+      'readSecondCount': readSecondCount,
     };
   }
 }
