@@ -16,7 +16,7 @@ class RoomTimerNotifier with ChangeNotifier {
   late String _selfColor = 'X';
   String get selfColor => _selfColor;
 
-  late String _waittingMoveColor = 'X';
+  String _waittingMoveColor = 'B';
 
   String _blackName = 'xxxx';
   String get blackName => _blackName;
@@ -70,10 +70,16 @@ class RoomTimerNotifier with ChangeNotifier {
       PushMessageListener(
         onMove: (moveData) {
           if (moveData.room_id == room.id) {
-            if (_selfColor == 'B') {
-              _waittingMoveColor = 'W';
-            } else {
-              _waittingMoveColor = 'B';
+            for (Player player in room.players) {
+              if (player.color != moveData.player_id) {
+                continue;
+              }
+              if (player.color == 'B') {
+                _waittingMoveColor = 'W';
+              } else if (player.color == 'W') {
+                _waittingMoveColor = 'B';
+              }
+              break;
             }
           }
         },

@@ -47,11 +47,19 @@ class RoomBoardNotifier with ChangeNotifier {
         onMove: (moveData) {
           if (moveData.room_id == room.id) {
             developer.log('对方落子');
+
             updateBoard(moveData.stone.x, moveData.stone.y, moveData.stone.color.codeUnitAt(0));
-            if (_selfColor == 'B') {
-              _waittingMoveColor = 'W';
-            } else {
-              _waittingMoveColor = 'B';
+
+            for (Player player in room.players) {
+              if (player.color != moveData.player_id) {
+                continue;
+              }
+              if (player.color == 'B') {
+                _waittingMoveColor = 'W';
+              } else if (player.color == 'W') {
+                _waittingMoveColor = 'B';
+              }
+              break;
             }
           }
         },
