@@ -52,6 +52,9 @@ class _GameMatchPageState extends State<GameMatchPage> {
   @override
   void dispose() {
     developer.log("GameMatchItemWidget dispose");
+    TCPService().getServerPushHandler().removeMessageListener(
+      _pushMessageListener!,
+    );
     super.dispose();
   }
 
@@ -86,9 +89,6 @@ class _GameMatchPageState extends State<GameMatchPage> {
   void onCancelMatch() {
     _timer?.cancel();
     Navigator.pop(context);
-    TCPService().getServerPushHandler().removeMessageListener(
-      _pushMessageListener!,
-    );
   }
 
   Future<void> _showMyDialog(BuildContext context) async {

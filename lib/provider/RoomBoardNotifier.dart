@@ -23,7 +23,7 @@ class RoomBoardNotifier with ChangeNotifier {
   late String _selfColor = 'X';
   String get selfColor => _selfColor;
 
-  late String _waittingMoveColor = 'X';
+  String _waittingMoveColor = 'B';
 
   RoomBoardNotifier(BuildContext context, Room room) {
     init(context, room);
@@ -32,8 +32,6 @@ class RoomBoardNotifier with ChangeNotifier {
   void init(BuildContext context, Room room) {
     _context = context;
     _data = room;
-
-    _waittingMoveColor = 'B';
 
     for (Player player in room.players) {
       if (player.id == Global.myInfo!.id.toString()) {
@@ -46,9 +44,10 @@ class RoomBoardNotifier with ChangeNotifier {
       PushMessageListener(
         onMove: (moveData) {
           if (moveData.room_id == room.id) {
-            developer.log('对方落子');
-
-            updateBoard(moveData.stone.x, moveData.stone.y, moveData.stone.color.codeUnitAt(0));
+            int x = moveData.stone.x;
+            int y = moveData.stone.y;
+            int color = moveData.stone.color.codeUnitAt(0);
+            updateBoard(x, y, color);
 
             for (Player player in room.players) {
               if (player.color != moveData.player_id) {
@@ -61,6 +60,8 @@ class RoomBoardNotifier with ChangeNotifier {
               }
               break;
             }
+
+            developer.log('对方落子 $x,$y,$color, waittingColor:$_waittingMoveColor');
           }
         },
 
@@ -130,6 +131,7 @@ class RoomBoardNotifier with ChangeNotifier {
           ),
         )
         .then((resp) {
+          updateBoard(x, y, _selfColor.codeUnitAt(0));
           developer.log('move finish ${resp.code}');
         });
 

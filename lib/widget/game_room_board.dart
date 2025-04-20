@@ -7,7 +7,10 @@ import 'package:provider/provider.dart';
 class BoardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final RoomBoardNotifier provider = Provider.of<RoomBoardNotifier>(context, listen: true);
+    final RoomBoardNotifier provider = Provider.of<RoomBoardNotifier>(
+      context,
+      listen: false,
+    );
     return Expanded(
       flex: 65,
       child: Container(
@@ -31,11 +34,18 @@ class BoardWidget extends StatelessWidget {
                           : constraints.maxHeight;
                   return GestureDetector(
                     onTapDown: (TapDownDetails details) {
-                      provider.onTapDown(val, details.localPosition.dx, details.localPosition.dy);
+                      provider.onTapDown(
+                        val,
+                        details.localPosition.dx,
+                        details.localPosition.dy,
+                      );
                     },
-                    child: CustomPaint(
-                      size: Size(val, val),
-                      painter: CirclePainter(context),
+                    child: Consumer<RoomBoardNotifier>(
+                      builder:
+                          (context, value, child) => CustomPaint(
+                            size: Size(val, val),
+                            painter: CirclePainter(context),
+                          ),
                     ),
                   );
                 },
