@@ -87,7 +87,6 @@ class RoomTimerNotifier with ChangeNotifier {
     );
 
     notifyListeners();
-
     startTimer();
   }
 
@@ -104,8 +103,6 @@ class RoomTimerNotifier with ChangeNotifier {
         _blackTimeText.subOneSecond();
       } else if (_waittingMoveColor == 'W') {
         _whiteTimeText.subOneSecond();
-      } else {
-        return;
       }
 
       notifyListeners();

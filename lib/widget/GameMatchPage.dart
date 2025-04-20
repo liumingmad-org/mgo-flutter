@@ -3,68 +3,21 @@ import 'dart:developer';
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
-import 'package:mgo_client/provider/RoomBoardNotifier.dart';
-import 'package:mgo_client/provider/RoomTimerNotifier.dart';
 import 'package:mgo_client/tcp/models/game_match_request.dart';
 import 'package:mgo_client/tcp/models/tcp_request.dart';
 import 'package:mgo_client/tcp/server_push_handler.dart';
 import 'package:mgo_client/tcp/tcp_service.dart';
 import 'package:mgo_client/utils/Global.dart';
 import 'package:mgo_client/widget/RoomPage.dart';
-import 'package:provider/provider.dart';
 
-class GameMatchPage extends StatelessWidget {
+class GameMatchPage extends StatefulWidget {
   const GameMatchPage({super.key});
 
-  // This widget is the root of your application.
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        children: [
-          GameMatchItemWidget(
-            index: 0,
-            title: '1分钟场',
-            subTitle: '20秒3次',
-            playerCount: 100,
-          ),
-          GameMatchItemWidget(
-            index: 1,
-            title: '5分钟场',
-            subTitle: '30秒3次',
-            playerCount: 100,
-          ),
-          GameMatchItemWidget(
-            index: 2,
-            title: '20分钟场',
-            subTitle: '60秒3次',
-            playerCount: 100,
-          ),
-        ],
-      ),
-    );
-  }
+  State<GameMatchPage> createState() => _GameMatchPageState();
 }
 
-class GameMatchItemWidget extends StatefulWidget {
-  final int index;
-  final String title;
-  final String subTitle;
-  final int playerCount;
-
-  const GameMatchItemWidget({
-    super.key,
-    required this.index,
-    required this.title,
-    required this.subTitle,
-    required this.playerCount,
-  });
-
-  @override
-  State<GameMatchItemWidget> createState() => _GameMatchItemWidgetState();
-}
-
-class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
+class _GameMatchPageState extends State<GameMatchPage> {
   Timer? _timer;
   late ValueNotifier<int> _waitingNotifier;
   PushMessageListener? _pushMessageListener;
@@ -72,48 +25,44 @@ class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
   @override
   void initState() {
     super.initState();
+    developer.log("PushListener add listener for onStartGame");
+    _pushMessageListener = PushMessageListener(
+      onStartGame: (data) {
+        developer.log("PushListener onStartGame");
+        _timer?.cancel();
+        Navigator.pop(context);
+
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => RoomPage(),
+            settings: RouteSettings(
+              arguments: {'room_id': data.room.id, 'guest': true},
+            ),
+          ),
+        );
+      },
+    );
+    // 添加监听，等待服务器匹配成功后，接收start_game事件
+    TCPService().getServerPushHandler().addMessageListener(
+      _pushMessageListener!,
+    );
   }
 
   @override
   void dispose() {
     developer.log("GameMatchItemWidget dispose");
-    _timer?.cancel(); // 防止内存泄漏
     super.dispose();
   }
 
-  void onGameMatch(BuildContext context) {
-    if (_pushMessageListener == null) {
-      developer.log("PushListener add listener for onStartGame");
-      _pushMessageListener = PushMessageListener(
-        onStartGame: (data) {
-          developer.log("PushListener onStartGame");
-          _timer?.cancel();
-          Navigator.pop(context);
-
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => RoomPage(),
-              settings: RouteSettings(
-                arguments: {'room_id': data.room.id, 'guest': true},
-              ),
-            ),
-          );
-        },
-      );
-      // 添加监听，等待服务器匹配成功后，接收start_game事件
-      TCPService().getServerPushHandler().addMessageListener(
-        _pushMessageListener!,
-      );
-    }
-
+  void onGameMatch(int index) {
     TCPService()
         .sendGameMatch(
           TCPRequest<GameMatchRequest>(
             action: 'match_player',
             token: Global.tcpToken,
             data: GameMatchRequest(
-              level: widget.index,
+              level: 2,
               preTime: 10 * 60,
               readSecondCount: 3,
               moveTime: 60,
@@ -135,7 +84,6 @@ class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
   }
 
   void onCancelMatch() {
-    // TODO: send cancel match request
     _timer?.cancel();
     Navigator.pop(context);
     TCPService().getServerPushHandler().removeMessageListener(
@@ -178,10 +126,59 @@ class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
     );
   }
 
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        children: [
+          GameMatchItemWidget(
+            index: 0,
+            title: '1分钟场',
+            subTitle: '20秒3次',
+            playerCount: 100,
+            onGameMatch: onGameMatch,
+          ),
+          GameMatchItemWidget(
+            index: 1,
+            title: '5分钟场',
+            subTitle: '30秒3次',
+            playerCount: 100,
+            onGameMatch: onGameMatch,
+          ),
+          GameMatchItemWidget(
+            index: 2,
+            title: '20分钟场',
+            subTitle: '60秒3次',
+            playerCount: 100,
+            onGameMatch: onGameMatch,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class GameMatchItemWidget extends StatelessWidget {
+  final int index;
+  final String title;
+  final String subTitle;
+  final int playerCount;
+  final Function? onGameMatch;
+
+  const GameMatchItemWidget({
+    super.key,
+    required this.index,
+    required this.title,
+    required this.subTitle,
+    required this.playerCount,
+    this.onGameMatch,
+  });
+
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => onGameMatch(context),
+      onTap: () => onGameMatch?.call(index),
       child: Container(
         color: Colors.grey.shade400,
         height: 70,
@@ -199,8 +196,8 @@ class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(widget.title, style: TextStyle(fontSize: 20)),
-                    Text(widget.subTitle, style: TextStyle(fontSize: 12)),
+                    Text(title, style: TextStyle(fontSize: 20)),
+                    Text(subTitle, style: TextStyle(fontSize: 12)),
                   ],
                 ),
               ),
@@ -215,7 +212,7 @@ class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
                   Padding(
                     padding: EdgeInsets.only(left: 5.0),
                     child: Text(
-                      widget.playerCount.toString(),
+                      playerCount.toString(),
                       style: TextStyle(fontSize: 12),
                     ),
                   ),
