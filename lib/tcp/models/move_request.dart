@@ -1,4 +1,4 @@
-import 'package:mgo_client/tcp/models/move_message.dart';
+import 'package:mgo_client/tcp/models/stone.dart';
 
 class MoveRequest {
   MoveRequest({required this.room_id, required this.stone});

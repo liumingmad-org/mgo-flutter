@@ -40,12 +40,9 @@ class BoardWidget extends StatelessWidget {
                         details.localPosition.dy,
                       );
                     },
-                    child: Consumer<RoomBoardNotifier>(
-                      builder:
-                          (context, value, child) => CustomPaint(
-                            size: Size(val, val),
-                            painter: CirclePainter(context),
-                          ),
+                    child: CustomPaint(
+                      size: Size(val, val),
+                      painter: CirclePainter(context),
                     ),
                   );
                 },
@@ -167,5 +164,7 @@ class CirclePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(CirclePainter oldDelegate) => false;
+  bool shouldRepaint(CirclePainter oldDelegate) {
+    return false;
+  } 
 }

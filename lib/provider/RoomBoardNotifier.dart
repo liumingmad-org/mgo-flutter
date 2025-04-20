@@ -4,8 +4,10 @@ import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 import 'package:mgo_client/tcp/models/move_message.dart';
 import 'package:mgo_client/tcp/models/move_request.dart';
+import 'package:mgo_client/tcp/models/node.dart';
 import 'package:mgo_client/tcp/models/player.dart';
 import 'package:mgo_client/tcp/models/room.dart';
+import 'package:mgo_client/tcp/models/stone.dart';
 import 'package:mgo_client/tcp/models/tcp_request.dart';
 import 'package:mgo_client/tcp/server_push_handler.dart';
 import 'package:mgo_client/tcp/tcp_service.dart';
@@ -14,8 +16,8 @@ import 'package:mgo_client/widget/child/ToastUtils.dart';
 
 class RoomBoardNotifier with ChangeNotifier {
   late BuildContext _context;
-  late Room _data;
-  Room get data => _data;
+  late Room _room;
+  Room get room => _room;
 
   late List<List<int>> _board;
   List<List<int>> get board => _board;
@@ -23,15 +25,22 @@ class RoomBoardNotifier with ChangeNotifier {
   late String _selfColor = 'X';
   String get selfColor => _selfColor;
 
-  String _waittingMoveColor = 'B';
+  String _waittingMoveColor = 'X';
+
+  late Node _rootNode;
+  late Node _currNode;
 
   RoomBoardNotifier(BuildContext context, Room room) {
     init(context, room);
   }
 
+  int dfs(Node node, int depth) {
+    return 0;
+  }
+
   void init(BuildContext context, Room room) {
     _context = context;
-    _data = room;
+    _room = room;
 
     for (Player player in room.players) {
       if (player.id == Global.myInfo!.id.toString()) {
@@ -39,6 +48,10 @@ class RoomBoardNotifier with ChangeNotifier {
         break;
       }
     }
+
+    // 遍历棋谱树，找到最深的节点，当作当前节点
+    _rootNode = _room.board.tree;
+    // _waittingMoveColor 
 
     TCPService().getServerPushHandler().addMessageListener(
       PushMessageListener(
@@ -61,7 +74,7 @@ class RoomBoardNotifier with ChangeNotifier {
               break;
             }
 
-            developer.log('对方落子 $x,$y,$color, waittingColor:$_waittingMoveColor');
+            developer.log('落子 $x,$y,$color, waittingColor:$_waittingMoveColor');
           }
         },
 
@@ -74,9 +87,9 @@ class RoomBoardNotifier with ChangeNotifier {
               msg = "对方超时";
             }
             developer.log(msg);
-            ToastUtils.showMacOSToast(_context,msg);
+            ToastUtils.showMacOSToast(_context, msg);
           }
-        }
+        },
       ),
     );
 
@@ -131,10 +144,7 @@ class RoomBoardNotifier with ChangeNotifier {
           ),
         )
         .then((resp) {
-          updateBoard(x, y, _selfColor.codeUnitAt(0));
           developer.log('move finish ${resp.code}');
         });
-
-
   }
 }
