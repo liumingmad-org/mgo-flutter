@@ -99,10 +99,10 @@ class RoomBoardNotifier with ChangeNotifier {
   void uninit() {}
 
   void initBoard() {
-    int w = data.board.width;
-    int h = data.board.height;
+    int w = _room.board.width;
+    int h = _room.board.height;
     _board = List.generate(w, (_) => List.filled(h, 0));
-    String list = data.board.data;
+    String list = _room.board.data;
     for (int x = 0; x < w; x++) {
       for (int y = 0; y < h; y++) {
         _board[x][y] = list.codeUnitAt(y * w + x);
@@ -138,7 +138,7 @@ class RoomBoardNotifier with ChangeNotifier {
             action: 'move',
             token: Global.tcpToken,
             data: MoveRequest(
-              room_id: data.id,
+              room_id: _room.id,
               stone: Stone(x: x, y: y, color: _selfColor),
             ),
           ),
