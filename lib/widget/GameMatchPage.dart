@@ -67,20 +67,57 @@ class GameMatchItemWidget extends StatefulWidget {
 class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
   Timer? _timer;
   late ValueNotifier<int> _waitingNotifier;
+  PushMessageListener? _pushMessageListener;
+
+  @override
+  void initState() {
+    super.initState();
+  }
 
   @override
   void dispose() {
+    developer.log("GameMatchItemWidget dispose");
     _timer?.cancel(); // 防止内存泄漏
     super.dispose();
   }
 
   void onGameMatch(BuildContext context) {
+    if (_pushMessageListener == null) {
+      developer.log("PushListener add listener for onStartGame");
+      _pushMessageListener = PushMessageListener(
+        onStartGame: (data) {
+          developer.log("PushListener onStartGame");
+          _timer?.cancel();
+          Navigator.pop(context);
+
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => RoomPage(),
+              settings: RouteSettings(
+                arguments: {'room_id': data.room.id, 'guest': true},
+              ),
+            ),
+          );
+        },
+      );
+      // 添加监听，等待服务器匹配成功后，接收start_game事件
+      TCPService().getServerPushHandler().addMessageListener(
+        _pushMessageListener!,
+      );
+    }
+
     TCPService()
         .sendGameMatch(
           TCPRequest<GameMatchRequest>(
             action: 'match_player',
             token: Global.tcpToken,
-            data: GameMatchRequest(level: widget.index),
+            data: GameMatchRequest(
+              level: widget.index,
+              preTime: 10 * 60,
+              readSecondCount: 3,
+              moveTime: 60,
+            ),
           ),
         )
         .then((response) {
@@ -94,35 +131,6 @@ class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
               }
             });
           }
-        })
-        .then((resp) {
-          developer.log("PushListener add listener for onStartGame");
-          ServerPushHandler handler = TCPService().getServerPushHandler();
-          // 添加监听，等待服务器匹配成功后，接收start_game事件
-          handler.addMessageListener(
-            PushMessageListener(
-              onStartGame: (data) {
-
-                developer.log("PushListener onStartGame");
-                _timer?.cancel();
-                Navigator.pop(context);
-
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => RoomPage(),
-                    settings: RouteSettings(
-                      arguments: {
-                        'room_id': data.room.id,
-                        'guest': true,
-                      },
-                    ),
-                  ),
-                );
-
-              },
-            ),
-          );
         });
   }
 
@@ -130,6 +138,9 @@ class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
     // TODO: send cancel match request
     _timer?.cancel();
     Navigator.pop(context);
+    TCPService().getServerPushHandler().removeMessageListener(
+      _pushMessageListener!,
+    );
   }
 
   Future<void> _showMyDialog(BuildContext context) async {

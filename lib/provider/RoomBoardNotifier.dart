@@ -23,7 +23,7 @@ class RoomBoardNotifier with ChangeNotifier {
   late String _selfColor = 'X';
   String get selfColor => _selfColor;
 
-  late String waittingMoveColor = 'X';
+  late String _waittingMoveColor = 'X';
 
   RoomBoardNotifier(BuildContext context, Room room) {
     init(context, room);
@@ -33,7 +33,7 @@ class RoomBoardNotifier with ChangeNotifier {
     _context = context;
     _data = room;
 
-    waittingMoveColor = 'B';
+    _waittingMoveColor = 'B';
 
     for (Player player in room.players) {
       if (player.id == Global.myInfo!.id.toString()) {
@@ -49,9 +49,9 @@ class RoomBoardNotifier with ChangeNotifier {
             developer.log('对方落子');
             updateBoard(moveData.stone.x, moveData.stone.y, moveData.stone.color.codeUnitAt(0));
             if (_selfColor == 'B') {
-              waittingMoveColor = 'W';
+              _waittingMoveColor = 'W';
             } else {
-              waittingMoveColor = 'B';
+              _waittingMoveColor = 'B';
             }
           }
         },
@@ -96,7 +96,7 @@ class RoomBoardNotifier with ChangeNotifier {
 
   void onTapDown(double canvasWidth, double ax, double ay) {
     // 检查是否应该自己落子
-    if (waittingMoveColor != _selfColor) {
+    if (_waittingMoveColor != _selfColor) {
       developer.log("please waitting opponent move");
       ToastUtils.showMacOSToast(_context, "请等待对方落子");
       return;

@@ -20,7 +20,7 @@ class BoardPlayerInfoWidget extends StatelessWidget {
                 SizedBox(height: 10.0),
                 Text(provider.blackName),
                 SizedBox(height: 5.0),
-                Text(provider.blackTimeText)
+                Text(provider.blackTimeStr)
                 ]),
             ),
             Expanded(
@@ -30,7 +30,7 @@ class BoardPlayerInfoWidget extends StatelessWidget {
                 SizedBox(height: 10.0),
                 Text(provider.whiteName),
                 SizedBox(height: 5.0),
-                Text(provider.whiteTimeText)
+                Text(provider.blackTimeStr)
                 ]),
             ),
           ],

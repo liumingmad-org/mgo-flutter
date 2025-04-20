@@ -16,6 +16,8 @@ class RoomTimerNotifier with ChangeNotifier {
   late String _selfColor = 'X';
   String get selfColor => _selfColor;
 
+  late String _waittingMoveColor = 'X';
+
   String _blackName = 'xxxx';
   String get blackName => _blackName;
   String _whiteName = 'xxxx';
@@ -24,12 +26,10 @@ class RoomTimerNotifier with ChangeNotifier {
   Timer? _timer;
 
   // 剩余时间
-  int _blackTime = 0;
-  int _whiteTime = 0;
-  String _blackTimeText = '01:00';
-  String get blackTimeText => _blackTimeText;
-  String _whiteTimeText = '01:00';
-  String get whiteTimeText => _whiteTimeText;
+  late TimerText _blackTimeText;
+  late TimerText _whiteTimeText;
+  String get blackTimeStr => _blackTimeText.text;
+  String get whiteTimeStr => _whiteTimeText.text;
 
   RoomTimerNotifier(BuildContext context, Room room) {
     init(context, room);
@@ -54,6 +54,38 @@ class RoomTimerNotifier with ChangeNotifier {
       }
     }
 
+    _blackTimeText = TimerText(
+      preTime: room.preTime,
+      readSecondCount: room.readSecondCount,
+      moveTime: room.moveTime,
+    );
+
+    _whiteTimeText = TimerText(
+      preTime: room.preTime,
+      readSecondCount: room.readSecondCount,
+      moveTime: room.moveTime,
+    );
+
+    TCPService().getServerPushHandler().addMessageListener(
+      PushMessageListener(
+        onMove: (moveData) {
+          if (moveData.room_id == room.id) {
+            if (_selfColor == 'B') {
+              _waittingMoveColor = 'W';
+            } else {
+              _waittingMoveColor = 'B';
+            }
+          }
+        },
+
+        onMoveTimeout: (data) {
+          if (data.room_id == room.id) {
+            stopTimer();
+          }
+        },
+      ),
+    );
+
     notifyListeners();
 
     startTimer();
@@ -68,26 +100,71 @@ class RoomTimerNotifier with ChangeNotifier {
   void startTimer() {
     _timer?.cancel();
     _timer = Timer.periodic(Duration(seconds: 1), (timer) {
-      if (_selfColor == 'B') {
-        _blackTime--;
-      } else if (_selfColor == 'W') {
-        _whiteTime--;
+      if (_waittingMoveColor == 'B') {
+        _blackTimeText.subOneSecond();
+      } else if (_waittingMoveColor == 'W') {
+        _whiteTimeText.subOneSecond();
+      } else {
+        return;
       }
-
-      // time to text
-      _blackTimeText = "01:00";
-      _blackTimeText = "02:00";
 
       notifyListeners();
     });
   }
 
-  String genTimeText(int time) {
-    if (_blackTime < 0) {
-      return '00:00';
-    }
-    int minute = _blackTime ~/ 60;
-    int second = _blackTime % 60;
+  void stopTimer() {
+    _timer?.cancel();
+  }
+}
+
+class TimerText {
+  int preTime; // unit: second
+  int readSecondCount; // unit: 3次
+  int moveTime; // unit: second
+
+  TimerText({
+    required this.preTime,
+    required this.readSecondCount,
+    required this.moveTime,
+  });
+
+  String get _moveTimeText {
+    int minute = moveTime ~/ 60;
+    int second = moveTime % 60;
     return '$minute:${second < 10 ? '0$second' : second}';
+  }
+
+  String get _preTimeText {
+    int minute = preTime ~/ 60;
+    int second = preTime % 60;
+    return '$minute:${second < 10 ? '0$second' : second}';
+  }
+
+  String get text {
+    if (readSecondCount == 0) {
+      return _moveTimeText;
+    } else {
+      return '$readSecondCount次 $_preTimeText';
+    }
+  }
+
+  int subOneSecond() {
+    if (preTime > 0) {
+      preTime--;
+      return 0;
+    }
+
+    if (moveTime > 0) {
+      moveTime--;
+      return 0;
+    }
+
+    if (readSecondCount > 0) {
+      readSecondCount--;
+      moveTime = 59;
+      return 0;
+    }
+
+    return 1;
   }
 }

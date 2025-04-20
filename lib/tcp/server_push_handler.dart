@@ -28,6 +28,11 @@ class ServerPushHandler {
     _messageListeners.add(listener);
   }
 
+  void removeMessageListener(PushMessageListener? listener) {
+    if (listener == null) return;
+    _messageListeners.remove(listener);
+  }
+
   void run(dynamic json) {
     PushMessage<Map<String, dynamic>> pmsg = PushMessage.fromJson(json, null);
     developer.log("server push: ${pmsg.action}");
