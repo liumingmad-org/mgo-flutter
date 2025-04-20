@@ -96,6 +96,7 @@ class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
           }
         })
         .then((resp) {
+          developer.log("PushListener add listener for onStartGame");
           ServerPushHandler handler = TCPService().getServerPushHandler();
           // 添加监听，等待服务器匹配成功后，接收start_game事件
           handler.addMessageListener(

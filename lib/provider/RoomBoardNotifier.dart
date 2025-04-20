@@ -41,7 +41,26 @@ class RoomBoardNotifier with ChangeNotifier {
     }
 
     TCPService().getServerPushHandler().addMessageListener(
-      PushMessageListener(onMove: (moveData) {}),
+      PushMessageListener(
+        onMove: (moveData) {
+          if (moveData.room_id == room.id) {
+            developer.log('对方落子');
+            updateBoard(moveData.stone.x, moveData.stone.y, moveData.stone.color.codeUnitAt(0));
+            if (_selfColor == 'B') {
+              waittingMoveColor = 'W';
+            } else {
+              waittingMoveColor = 'B';
+            }
+          }
+        },
+
+        onMoveTimeout: (data) {
+          if (data.room_id == room.id) {
+            developer.log('对方超时');
+            ToastUtils.showMacOSToast(_context, "对方超时");
+          }
+        }
+      ),
     );
 
     initBoard();
@@ -95,17 +114,9 @@ class RoomBoardNotifier with ChangeNotifier {
           ),
         )
         .then((resp) {
-          if (resp.code == 200) {
-            updateBoard(x, y, _selfColor.codeUnitAt(0));
-          } else {
-            developer.log('落子失败');
-          }
+          developer.log('move finish ${resp.code}');
         });
 
-    if (_selfColor == 'B') {
-      waittingMoveColor = 'W';
-    } else {
-      waittingMoveColor = 'B';
-    }
+
   }
 }

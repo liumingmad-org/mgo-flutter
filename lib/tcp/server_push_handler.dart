@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import 'package:mgo_client/tcp/models/move_message.dart';
+import 'package:mgo_client/tcp/models/move_timeout_message.dart';
 import 'package:mgo_client/tcp/models/push_message.dart';
 import 'package:mgo_client/tcp/models/start_game_message.dart';
 
@@ -11,7 +12,14 @@ class PushMessageListener {
   // room内有人落子
   final void Function(MoveData)? onMove;
 
-  PushMessageListener({this.onStartGame, this.onMove});
+  // room内落子超时
+  final void Function(MoveTimeoutMessage)? onMoveTimeout;
+
+  PushMessageListener({
+    this.onStartGame,
+    this.onMove,
+    this.onMoveTimeout
+    });
 }
 
 class ServerPushHandler {
@@ -32,6 +40,10 @@ class ServerPushHandler {
       } else if (pmsg.action == 'move') {
         MoveData data = MoveData.fromJson(pmsg.data!);
         listener.onMove?.call(data);
+
+      } else if (pmsg.action == 'move_timeout') {
+        MoveTimeoutMessage data = MoveTimeoutMessage.fromJson(pmsg.data!);
+        listener.onMoveTimeout?.call(data);
       }
     }
   }

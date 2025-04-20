@@ -14,7 +14,7 @@ class Stone {
     return Stone(
       x: json['x'],
       y: json['y'],
-      color: json['color'],
+      color: json['color'].toString(),
     );
   }
 
@@ -30,16 +30,19 @@ class Stone {
 
 class MoveData {
   final String room_id;
+  final String player_id;
   final Stone stone;
 
   MoveData({
     required this.room_id,
+    required this.player_id,
     required this.stone,
   });
 
   factory MoveData.fromJson(Map<String, dynamic> json) {
     return MoveData(
       room_id: json['room_id'],
+      player_id: json['player_id'],
       stone: Stone.fromJson(json['stone']),
     );
   }

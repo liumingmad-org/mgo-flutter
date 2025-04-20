@@ -1,4 +1,3 @@
-import 'package:mgo_client/tcp/models/room.dart';
 
 class ExitRoomRequest {
   ExitRoomRequest({
