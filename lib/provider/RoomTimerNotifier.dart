@@ -10,39 +10,53 @@ import 'package:mgo_client/utils/Global.dart';
 class RoomTimerNotifier with ChangeNotifier {
   late BuildContext _context;
 
-  late Room _data;
-  Room get data => _data;
+  late Room _room;
+  Room get room => _room;
 
-  String _selfColor = 'X';
+  late String _selfColor = 'X';
+  String get selfColor => _selfColor;
+
+  String _blackName = 'xxxx';
+  String get blackName => _blackName;
+  String _whiteName = 'xxxx';
+  String get whiteName => _whiteName;
 
   Timer? _timer;
 
-  // 黑棋剩余时间
+  // 剩余时间
   int _blackTime = 0;
-
-  // 白棋剩余时间
   int _whiteTime = 0;
+  String _blackTimeText = '01:00';
+  String get blackTimeText => _blackTimeText;
+  String _whiteTimeText = '01:00';
+  String get whiteTimeText => _whiteTimeText;
 
-  int get blackTime => _blackTime;
-
-  int get whiteTime => _whiteTime;
-
-  void setBlackTime(int time) {
-    _blackTime = time;
-    notifyListeners();
+  RoomTimerNotifier(BuildContext context, Room room) {
+    init(context, room);
   }
-
-  void setWhiteTime(int time) {
-    _whiteTime = time;
-    notifyListeners();
-  }
-
-  RoomTimerNotifier();
 
   void init(BuildContext context, Room room) {
     _context = context;
-    _data = room;
-    // _selfColor = room.players.firstWhere((player) => player.id == Global.myInfo!.id, orElse: () => Player()).color;
+    _room = room;
+
+    for (Player player in room.players) {
+      if (player.id == Global.myInfo!.id.toString()) {
+        _selfColor = player.color;
+        break;
+      }
+    }
+
+    for (Player player in room.players) {
+      if (player.color == 'B') {
+        _blackName = player.name;
+      } else if (player.color == 'W') {
+        _whiteName = player.name;
+      }
+    }
+
+    notifyListeners();
+
+    startTimer();
   }
 
   @override
@@ -54,29 +68,26 @@ class RoomTimerNotifier with ChangeNotifier {
   void startTimer() {
     _timer?.cancel();
     _timer = Timer.periodic(Duration(seconds: 1), (timer) {
-    //   ServerPushHandler handler = TCPService().getServerPushHandler();
-    //   if (handler.getClientState() == ServerPushHandler.CLIENT_STATE_WAITTING_MOVE_SELF) {
-    //     if (_selfColor == 'B') {
-    //       setBlackTime(_blackTime - 1);
-    //     } else {
-    //       setWhiteTime(_whiteTime - 1);
-    //     }
-    //   } else if (handler.getClientState() == ServerPushHandler.CLIENT_STATE_WAITTING_MOVE_OPPONENT) {
-    //     if (_selfColor == 'B') {
-    //       setWhiteTime(_whiteTime - 1);
-    //     } else {
-    //       setBlackTime(_blackTime - 1);
-    //     }
-    //   }
+      if (_selfColor == 'B') {
+        _blackTime--;
+      } else if (_selfColor == 'W') {
+        _whiteTime--;
+      }
+
+      // time to text
+      _blackTimeText = "01:00";
+      _blackTimeText = "02:00";
+
+      notifyListeners();
     });
   }
 
-  Player getPlayer(String color) {
-    for (Player player in data.players) {
-      if (player.color == color) {
-        return player;
-      }
+  String genTimeText(int time) {
+    if (_blackTime < 0) {
+      return '00:00';
     }
-    throw Exception('player not found');
+    int minute = _blackTime ~/ 60;
+    int second = _blackTime % 60;
+    return '$minute:${second < 10 ? '0$second' : second}';
   }
 }

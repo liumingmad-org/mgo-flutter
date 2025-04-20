@@ -21,12 +21,12 @@ class RoomPage extends StatefulWidget {
 
 class _RoomPageState extends State<RoomPage> {
   Future<Room> fetchRoomInfo(BuildContext context) async {
-    final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>;
+    final args =
+        ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>;
     // 如果是观众
     if (args['guest']) {
-
-    } else { // 如果是棋手
-
+    } else {
+      // 如果是棋手
     }
 
     String roomId = args['room_id'];
@@ -36,14 +36,10 @@ class _RoomPageState extends State<RoomPage> {
         token: Global.tcpToken,
         data: GetRoomInfoResquest(room_id: roomId),
       ),
-    )
-    .then((response) {
-      RoomBoardNotifier boardNotifier = Provider.of<RoomBoardNotifier>(context, listen: false);
-      boardNotifier.init(context, response.data as Room);
-      RoomTimerNotifier timerNotifier = Provider.of<RoomTimerNotifier>(context, listen: false);
-      timerNotifier.init(context, response.data as Room);
-      return response;
-    });
+    );
+    // .then((response) {
+    //   return response;
+    // });
     return response.data as Room;
   }
 
@@ -92,7 +88,10 @@ class _RoomPageState extends State<RoomPage> {
           body: Row(
             children: [
               // left
-              BoardWidget(),
+              ChangeNotifierProvider(
+                create: (_) => RoomBoardNotifier(context, snapshot.data!),
+                child: BoardWidget(),
+              ),
 
               // right
               Expanded(
@@ -101,7 +100,14 @@ class _RoomPageState extends State<RoomPage> {
                   child: Column(
                     children: [
                       // player avatar, timer
-                      Expanded(flex: 1, child: BoardPlayerInfoWidget()),
+                      Expanded(
+                        flex: 1,
+                        child: ChangeNotifierProvider(
+                          create:
+                              (_) => RoomTimerNotifier(context, snapshot.data!),
+                          child: BoardPlayerInfoWidget(),
+                        ),
+                      ),
                       Divider(
                         height: 20, // 分隔线的总高度，包括上下间距
                         thickness: 2, // 分隔线的厚度

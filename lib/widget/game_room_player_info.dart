@@ -7,7 +7,7 @@ class BoardPlayerInfoWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    RoomTimerNotifier provider = Provider.of<RoomTimerNotifier>(context);
+    RoomTimerNotifier provider = Provider.of<RoomTimerNotifier>(context, listen: true);
     return Container(
       child: Container(
         margin: EdgeInsets.all(10.0),
@@ -18,9 +18,9 @@ class BoardPlayerInfoWidget extends StatelessWidget {
               child: Column(children: [
                 Icon(Icons.face),
                 SizedBox(height: 10.0),
-                Text(provider.getPlayer('B').name),
+                Text(provider.blackName),
                 SizedBox(height: 5.0),
-                Text(provider.blackTime.toString())
+                Text(provider.blackTimeText)
                 ]),
             ),
             Expanded(
@@ -28,9 +28,9 @@ class BoardPlayerInfoWidget extends StatelessWidget {
               child: Column(children: [
                 Icon(Icons.face_2),
                 SizedBox(height: 10.0),
-                Text(provider.getPlayer('W').name),
+                Text(provider.whiteName),
                 SizedBox(height: 5.0),
-                Text(provider.whiteTime.toString())
+                Text(provider.whiteTimeText)
                 ]),
             ),
           ],

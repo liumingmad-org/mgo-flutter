@@ -110,14 +110,7 @@ class _GameMatchItemWidgetState extends State<GameMatchItemWidget> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder:
-                        (context) => MultiProvider(
-                          providers: [
-                            ChangeNotifierProvider(create: (context) => RoomBoardNotifier()),
-                            ChangeNotifierProvider(create: (context) => RoomTimerNotifier()),
-                          ],
-                          child: RoomPage(),
-                        ),
+                    builder: (context) => RoomPage(),
                     settings: RouteSettings(
                       arguments: {
                         'room_id': data.room.id,

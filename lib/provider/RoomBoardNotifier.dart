@@ -25,7 +25,9 @@ class RoomBoardNotifier with ChangeNotifier {
 
   late String waittingMoveColor = 'X';
 
-  RoomBoardNotifier();
+  RoomBoardNotifier(BuildContext context, Room room) {
+    init(context, room);
+  }
 
   void init(BuildContext context, Room room) {
     _context = context;
@@ -56,8 +58,14 @@ class RoomBoardNotifier with ChangeNotifier {
 
         onMoveTimeout: (data) {
           if (data.room_id == room.id) {
-            developer.log('对方超时');
-            ToastUtils.showMacOSToast(_context, "对方超时");
+            String msg;
+            if (data.player_id == Global.myInfo!.id) {
+              msg = "你超时";
+            } else {
+              msg = "对方超时";
+            }
+            developer.log(msg);
+            ToastUtils.showMacOSToast(_context,msg);
           }
         }
       ),

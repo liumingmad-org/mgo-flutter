@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 class BoardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final RoomBoardNotifier provider = Provider.of<RoomBoardNotifier>(context, listen: false);
+    final RoomBoardNotifier provider = Provider.of<RoomBoardNotifier>(context, listen: true);
     return Expanded(
       flex: 65,
       child: Container(

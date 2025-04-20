@@ -40,18 +40,18 @@ class RoomListPage extends StatelessWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder:
-                  (context) => MultiProvider(
-                    providers: [
-                      ChangeNotifierProvider(
-                        create: (context) => RoomBoardNotifier(),
-                      ),
-                      ChangeNotifierProvider(
-                        create: (context) => RoomTimerNotifier(),
-                      ),
-                    ],
-                    child: RoomPage(),
-                  ),
+              builder: (context) => RoomPage(),
+                  // (context) => MultiProvider(
+                  //   providers: [
+                  //     ChangeNotifierProvider(
+                  //       create: (context) => RoomBoardNotifier(),
+                  //     ),
+                  //     // ChangeNotifierProvider(
+                  //     //   create: (context) => RoomTimerNotifier(),
+                  //     // ),
+                  //   ],
+                  //   child: RoomPage(),
+                  // ),
               settings: RouteSettings(arguments: {
                 'room_id': room.id,
                 'guest': true,
