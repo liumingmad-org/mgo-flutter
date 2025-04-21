@@ -130,7 +130,7 @@ class CirclePainter extends CustomPainter {
   }
 
   void drawStone(Canvas canvas, Size size) {
-    List<List<int>> board = provider.board;
+    List<List<String>> board = provider.board;
     int boardSize = board.length;
 
     final Paint paint = Paint();
@@ -142,9 +142,9 @@ class CirclePainter extends CustomPainter {
 
     for (int i = 0; i < boardSize; i++) {
       for (int j = 0; j < boardSize; j++) {
-        if (board[i][j] == 'B'.codeUnitAt(0)) {
+        if (board[i][j] == 'B') {
           paint.color = Colors.black;
-        } else if (board[i][j] == 'W'.codeUnitAt(0)) {
+        } else if (board[i][j] == 'W') {
           paint.color = Colors.white;
         } else {
           continue;

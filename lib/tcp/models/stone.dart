@@ -10,11 +10,16 @@ class Stone {
     required this.color,
   });
 
+  @override
+  String toString() {
+    return 'Stone{x: $x, y: $y, color: $color}';
+  }
+
   factory Stone.fromJson(Map<String, dynamic> json) {
     return Stone(
       x: json['x'],
       y: json['y'],
-      color: json['color'].toString(),
+      color: String.fromCharCode(json['color']),
     );
   }
 

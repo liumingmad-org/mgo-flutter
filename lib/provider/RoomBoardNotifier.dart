@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
-import 'package:mgo_client/tcp/models/move_message.dart';
 import 'package:mgo_client/tcp/models/move_request.dart';
 import 'package:mgo_client/tcp/models/node.dart';
 import 'package:mgo_client/tcp/models/player.dart';
@@ -19,8 +18,8 @@ class RoomBoardNotifier with ChangeNotifier {
   late Room _room;
   Room get room => _room;
 
-  late List<List<int>> _board;
-  List<List<int>> get board => _board;
+  late List<List<String>> _board;
+  List<List<String>> get board => _board;
 
   late String _selfColor = 'X';
   String get selfColor => _selfColor;
@@ -34,8 +33,21 @@ class RoomBoardNotifier with ChangeNotifier {
     init(context, room);
   }
 
+  int _maxDeep = 0;
+  // 深度遍历，找到最深的节点，当作当前节点
   int dfs(Node node, int depth) {
-    return 0;
+    if (node.children.isEmpty){
+      return depth;
+    }
+
+    for (Node child in node.children) {
+      int d = dfs(child, depth + 1);
+      if (d > _maxDeep) {
+        _maxDeep = d;
+        _currNode = child;
+      }
+    }
+    return _maxDeep;
   }
 
   void init(BuildContext context, Room room) {
@@ -51,7 +63,16 @@ class RoomBoardNotifier with ChangeNotifier {
 
     // 遍历棋谱树，找到最深的节点，当作当前节点
     _rootNode = _room.board.tree;
-    // _waittingMoveColor 
+    _currNode = _rootNode;
+    int maxDeep = dfs(_rootNode, 0);
+    developer.log('_currNode=${_currNode.stone}');
+    String color = _currNode.stone.color;
+    if (color == 'B') {
+      _waittingMoveColor = 'W';
+    } else if (color == 'W') {
+      _waittingMoveColor = 'B';
+    }
+    developer.log('maxDeep=$maxDeep, _waittingMoveColor=$_waittingMoveColor, _selfColor=$_selfColor');
 
     TCPService().getServerPushHandler().addMessageListener(
       PushMessageListener(
@@ -59,7 +80,7 @@ class RoomBoardNotifier with ChangeNotifier {
           if (moveData.room_id == room.id) {
             int x = moveData.stone.x;
             int y = moveData.stone.y;
-            int color = moveData.stone.color.codeUnitAt(0);
+            String color = moveData.stone.color;
             updateBoard(x, y, color);
 
             for (Player player in room.players) {
@@ -101,17 +122,17 @@ class RoomBoardNotifier with ChangeNotifier {
   void initBoard() {
     int w = _room.board.width;
     int h = _room.board.height;
-    _board = List.generate(w, (_) => List.filled(h, 0));
+    _board = List.generate(w, (_) => List.filled(h, '0'));
     String list = _room.board.data;
     for (int x = 0; x < w; x++) {
       for (int y = 0; y < h; y++) {
-        _board[x][y] = list.codeUnitAt(y * w + x);
+        _board[x][y] = list[y * w + x];
       }
     }
     notifyListeners();
   }
 
-  void updateBoard(int x, int y, int color) {
+  void updateBoard(int x, int y, String color) {
     _board[x][y] = color;
     notifyListeners();
   }
