@@ -19,7 +19,7 @@ class Stone {
     return Stone(
       x: json['x'],
       y: json['y'],
-      color: String.fromCharCode(json['color']),
+      color: json['color'],
     );
   }
 

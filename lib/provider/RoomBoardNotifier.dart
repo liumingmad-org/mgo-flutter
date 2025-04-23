@@ -71,6 +71,10 @@ class RoomBoardNotifier with ChangeNotifier {
       _waittingMoveColor = 'W';
     } else if (color == 'W') {
       _waittingMoveColor = 'B';
+    } else if (color == 'T') {
+      _waittingMoveColor = 'B';
+    } else {
+      _waittingMoveColor = 'X';
     }
     developer.log('maxDeep=$maxDeep, _waittingMoveColor=$_waittingMoveColor, _selfColor=$_selfColor');
 
@@ -78,24 +82,21 @@ class RoomBoardNotifier with ChangeNotifier {
       PushMessageListener(
         onMove: (moveData) {
           if (moveData.room_id == room.id) {
-            int x = moveData.stone.x;
-            int y = moveData.stone.y;
-            String color = moveData.stone.color;
+            Stone stone = moveData.stone;
+            int x = stone.x;
+            int y = stone.y;
+            String color = stone.color;
             updateBoard(x, y, color);
 
-            for (Player player in room.players) {
-              if (player.color != moveData.player_id) {
-                continue;
-              }
-              if (player.color == 'B') {
-                _waittingMoveColor = 'W';
-              } else if (player.color == 'W') {
-                _waittingMoveColor = 'B';
-              }
-              break;
+            if (stone.color == 'B') {
+              _waittingMoveColor = 'W';
+            } else if (stone.color == 'W') {
+              _waittingMoveColor = 'B';
+            } else {
+              _waittingMoveColor = 'X';
             }
 
-            developer.log('落子 $x,$y,$color, waittingColor:$_waittingMoveColor');
+            developer.log('落子 $x,$y,$color, _waittingMoveColor:$_waittingMoveColor');
           }
         },
 

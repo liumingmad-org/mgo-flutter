@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:mgo_client/tcp/mgo_client.dart';
 import 'package:mgo_client/tcp/models/enter_room_request.dart';
@@ -36,7 +37,7 @@ class TCPService {
     if (_client.isConnected()) return;
 
     await _client
-        .connect('127.0.0.1', 9001)
+        .connect(Global.getHost(), 9001)
         .then((success) {
           log("connect: $success");
         })

@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:mgo_client/utils/Global.dart';
 import 'package:mgo_client/utils/shared_preferences.dart';
 
 class DioClient {
@@ -8,6 +11,8 @@ class DioClient {
         validateStatus: (status) => status! < 500, // 允许 400-499 状态码不触发异常
       ),
     );
+
+    dio.options.baseUrl = "http://${Global.getHost()}:8080";
 
     // 设置请求超时
     dio.options.connectTimeout = const Duration(seconds: 10);

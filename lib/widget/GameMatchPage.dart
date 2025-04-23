@@ -27,11 +27,11 @@ class _GameMatchPageState extends State<GameMatchPage> {
     super.initState();
     developer.log("PushListener add listener for onStartGame");
     _pushMessageListener = PushMessageListener(
-      onStartGame: (data) {
+      onStartGame: (data) async {
         developer.log("PushListener onStartGame");
-        _timer?.cancel();
-        Navigator.pop(context);
-
+        onCancelMatch();
+        // 等待 100ms再跳转页面，否则有概率关不掉dialog
+        await Future.delayed(Duration(milliseconds: 100));
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -77,9 +77,11 @@ class _GameMatchPageState extends State<GameMatchPage> {
             _waitingNotifier = ValueNotifier(response.data!.waiting_seconds);
             _showMyDialog(context);
             _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-              setState(() => _waitingNotifier.value--);
-              if (mounted && _waitingNotifier.value <= 0) {
-                onCancelMatch();
+              if (mounted) {
+                setState(() => _waitingNotifier.value--);
+                if (_waitingNotifier.value <= 0) {
+                  onCancelMatch();
+                }
               }
             });
           }
