@@ -156,11 +156,15 @@ class CirclePainter extends CustomPainter {
     }
   }
 
+  void drawFouce(Canvas canvas, Size size) {
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     drawLine(canvas, size);
     drawStar(canvas, size);
     drawStone(canvas, size);
+    drawFouce(canvas, size);
   }
 
   @override

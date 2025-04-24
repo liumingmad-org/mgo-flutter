@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:mgo_client/tcp/models/player.dart';
 import 'package:mgo_client/tcp/models/room.dart';
+import 'package:mgo_client/tcp/models/stone.dart';
 import 'package:mgo_client/tcp/server_push_handler.dart';
 import 'package:mgo_client/tcp/tcp_service.dart';
 import 'package:mgo_client/utils/Global.dart';
@@ -70,16 +71,13 @@ class RoomTimerNotifier with ChangeNotifier {
       PushMessageListener(
         onMove: (moveData) {
           if (moveData.room_id == room.id) {
-            for (Player player in room.players) {
-              if (player.color != moveData.player_id) {
-                continue;
-              }
-              if (player.color == 'B') {
-                _waittingMoveColor = 'W';
-              } else if (player.color == 'W') {
-                _waittingMoveColor = 'B';
-              }
-              break;
+            Stone stone = moveData.stone;
+            if (stone.color == 'B') {
+              _waittingMoveColor = 'W';
+            } else if (stone.color == 'W') {
+              _waittingMoveColor = 'B';
+            } else {
+              _waittingMoveColor = 'X';
             }
           }
         },

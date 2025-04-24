@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
+import 'package:mgo_client/tcp/models/board.dart';
 import 'package:mgo_client/tcp/models/move_request.dart';
 import 'package:mgo_client/tcp/models/node.dart';
 import 'package:mgo_client/tcp/models/player.dart';
@@ -28,6 +29,16 @@ class RoomBoardNotifier with ChangeNotifier {
 
   late Node _rootNode;
   late Node _currNode;
+
+  bool _disposed = false;
+  PushMessageListener? _pushMessageListener;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    TCPService().getServerPushHandler().removeMessageListener(_pushMessageListener!);
+    super.dispose();
+  }
 
   RoomBoardNotifier(BuildContext context, Room room) {
     init(context, room);
@@ -77,17 +88,12 @@ class RoomBoardNotifier with ChangeNotifier {
       _waittingMoveColor = 'X';
     }
     developer.log('maxDeep=$maxDeep, _waittingMoveColor=$_waittingMoveColor, _selfColor=$_selfColor');
-
-    TCPService().getServerPushHandler().addMessageListener(
-      PushMessageListener(
+    _pushMessageListener = PushMessageListener(
         onMove: (moveData) {
           if (moveData.room_id == room.id) {
-            Stone stone = moveData.stone;
-            int x = stone.x;
-            int y = stone.y;
-            String color = stone.color;
-            updateBoard(x, y, color);
+            updateBoard(moveData.board);
 
+            Stone stone = moveData.stone;
             if (stone.color == 'B') {
               _waittingMoveColor = 'W';
             } else if (stone.color == 'W') {
@@ -96,7 +102,10 @@ class RoomBoardNotifier with ChangeNotifier {
               _waittingMoveColor = 'X';
             }
 
-            developer.log('落子 $x,$y,$color, _waittingMoveColor:$_waittingMoveColor');
+            // update _currNode
+            dfs(_rootNode, 0);
+
+            developer.log('落子 $stone, _waittingMoveColor:$_waittingMoveColor');
           }
         },
 
@@ -112,8 +121,9 @@ class RoomBoardNotifier with ChangeNotifier {
             ToastUtils.showMacOSToast(_context, msg);
           }
         },
-      ),
-    );
+      );
+
+    TCPService().getServerPushHandler().addMessageListener(_pushMessageListener!);
 
     initBoard();
   }
@@ -124,17 +134,18 @@ class RoomBoardNotifier with ChangeNotifier {
     int w = _room.board.width;
     int h = _room.board.height;
     _board = List.generate(w, (_) => List.filled(h, '0'));
-    String list = _room.board.data;
+    updateBoard(_room.board);
+  }
+
+  void updateBoard(Board board) {
+    int w = board.width;
+    int h = board.height;
+    String list = board.data;
     for (int x = 0; x < w; x++) {
       for (int y = 0; y < h; y++) {
         _board[x][y] = list[y * w + x];
       }
     }
-    notifyListeners();
-  }
-
-  void updateBoard(int x, int y, String color) {
-    _board[x][y] = color;
     notifyListeners();
   }
 
