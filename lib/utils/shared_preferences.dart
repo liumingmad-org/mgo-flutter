@@ -20,12 +20,15 @@ class LocalStorage {
     Global.myInfo = myInfo;
   }
 
-  static Future<MyInfo> getMyInfo() async {
+  static Future<MyInfo?> getMyInfo() async {
     final prefs = await SharedPreferences.getInstance();
     final json = prefs.getString('my_info') ?? '';
     log('getMyInfo=$json');
+    if (json.isEmpty) {
+      return null;
+    }
     Global.myInfo = MyInfo.fromJson(jsonDecode(json));
-    return Global.myInfo!;
+    return Global.myInfo;
   }
 
   // 保存 Token

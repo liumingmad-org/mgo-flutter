@@ -43,7 +43,7 @@ class _MyHomePageState extends State<MainPage> {
     setState(() {});
     _selectedIndex = index;
     if (index == 2) {
-      // logout();
+      logout();
       // Navigator.pushNamed(context, "/test_page");
     }
   }

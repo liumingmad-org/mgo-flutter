@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:mgo_client/bean/user_info.dart';
+import 'package:mgo_client/utils/platform_utils.dart';
 import 'package:mgo_client/utils/shared_preferences.dart';
 
 class Global {
@@ -31,9 +32,9 @@ class Global {
   }
 
   static String getHost() {
-    if (Platform.isMacOS) {
+    if (getPlatformName() == 'macos') {
       return '127.0.0.1';
-    } else if (Platform.isAndroid) {
+    } else if (getPlatformName() == 'android') {
       return '10.0.2.2';
     }
     return '127.0.0.1';

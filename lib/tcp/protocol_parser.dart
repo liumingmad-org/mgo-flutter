@@ -1,4 +1,3 @@
-import 'dart:ffi';
 
 
 const int HEADER_SIZE = 13;
@@ -39,7 +38,7 @@ class ProtocolHeader {
 
 class Protocol {
   ProtocolHeader header = ProtocolHeader();
-  List<Uint8> data = [];
+  List<int> data = [];
 }
 
 class ProtocolParser {
