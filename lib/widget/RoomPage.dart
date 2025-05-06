@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
+import 'package:mgo_client/provider/RoomBoardBottomBarNotifier.dart';
 import 'package:mgo_client/provider/RoomBoardNotifier.dart';
 import 'package:mgo_client/provider/RoomTimerNotifier.dart';
 import 'package:mgo_client/tcp/models/exit_room_request.dart';
@@ -11,6 +12,7 @@ import 'package:mgo_client/tcp/tcp_service.dart';
 import 'package:mgo_client/utils/Global.dart';
 import 'package:mgo_client/widget/child/ToastUtils.dart';
 import 'package:mgo_client/widget/game_room_board.dart';
+import 'package:mgo_client/widget/game_room_board_bottom_bar.dart';
 import 'package:mgo_client/widget/game_room_chat.dart';
 import 'package:mgo_client/widget/game_room_player_info.dart';
 import 'package:provider/provider.dart';
@@ -59,9 +61,7 @@ class _RoomPageState extends State<RoomPage> {
         });
   }
 
-  void onGiveUp() {
-    ToastUtils.showMacOSToast(context, "on give up");
-  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -108,53 +108,10 @@ class _RoomPageState extends State<RoomPage> {
                       ),
                       Expanded(
                         flex: 1,
-                        child: Row(
-                          children: [
-                            SizedBox(width: 10.0),
-                            TextButton(
-                              onPressed: onGiveUp,
-                              style: ButtonStyle(
-                                backgroundColor: WidgetStateProperty.all(Colors.blueGrey),
-                              ),
-                              child: Text("认输", style: TextStyle(color: Colors.white)),
-                            ),
-
-                            SizedBox(width: 20.0),
-                            TextButton(
-                              onPressed: onGiveUp,
-                              style: ButtonStyle(
-                                backgroundColor: WidgetStateProperty.all(Colors.blueGrey),
-                              ),
-                              child: Text("申请数子", style: TextStyle(color: Colors.white)),
-                            ),
-
-                            SizedBox(width: 20.0),
-                            TextButton(
-                              onPressed: onGiveUp,
-                              style: ButtonStyle(
-                                backgroundColor: WidgetStateProperty.all(Colors.blueGrey),
-                              ),
-                              child: Text("形式判断", style: TextStyle(color: Colors.white)),
-                            ),
-
-                            SizedBox(width: 20.0),
-                            TextButton(
-                              onPressed: onGiveUp,
-                              style: ButtonStyle(
-                                backgroundColor: WidgetStateProperty.all(Colors.blueGrey),
-                              ),
-                              child: Text("悔棋", style: TextStyle(color: Colors.white)),
-                            ),
-
-                            SizedBox(width: 20.0),
-                            TextButton(
-                              onPressed: onGiveUp,
-                              style: ButtonStyle(
-                                backgroundColor: WidgetStateProperty.all(Colors.blueGrey),
-                              ),
-                              child: Text("停一手", style: TextStyle(color: Colors.white)),
-                            ),
-                          ],
+                        child: ChangeNotifierProvider(
+                          create:
+                              (_) => RoomBoardBottomBarNotifier(context, snapshot.data!),
+                          child: BoardBottomBarWidget(),
                         ),
                       ),
                     ],
