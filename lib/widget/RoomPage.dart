@@ -9,6 +9,7 @@ import 'package:mgo_client/tcp/models/room.dart';
 import 'package:mgo_client/tcp/models/tcp_request.dart';
 import 'package:mgo_client/tcp/tcp_service.dart';
 import 'package:mgo_client/utils/Global.dart';
+import 'package:mgo_client/widget/child/ToastUtils.dart';
 import 'package:mgo_client/widget/game_room_board.dart';
 import 'package:mgo_client/widget/game_room_chat.dart';
 import 'package:mgo_client/widget/game_room_player_info.dart';
@@ -23,8 +24,8 @@ class _RoomPageState extends State<RoomPage> {
   Future<Room> fetchRoomInfo(BuildContext context) async {
     final args =
         ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>;
-    // 如果是观众
     if (args['guest']) {
+      // 如果是观众
     } else {
       // 如果是棋手
     }
@@ -58,6 +59,10 @@ class _RoomPageState extends State<RoomPage> {
         });
   }
 
+  void onGiveUp() {
+    ToastUtils.showMacOSToast(context, "on give up");
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Room>(
@@ -88,9 +93,73 @@ class _RoomPageState extends State<RoomPage> {
           body: Row(
             children: [
               // left
-              ChangeNotifierProvider(
-                create: (_) => RoomBoardNotifier(context, snapshot.data!),
-                child: BoardWidget(),
+              Expanded(
+                flex: 65,
+                child: Container(
+                  child: Column(
+                    children: [
+                      Expanded(
+                        flex: 9,
+                        child: ChangeNotifierProvider(
+                          create:
+                              (_) => RoomBoardNotifier(context, snapshot.data!),
+                          child: BoardWidget(),
+                        ),
+                      ),
+                      Expanded(
+                        flex: 1,
+                        child: Row(
+                          children: [
+                            SizedBox(width: 10.0),
+                            TextButton(
+                              onPressed: onGiveUp,
+                              style: ButtonStyle(
+                                backgroundColor: WidgetStateProperty.all(Colors.blueGrey),
+                              ),
+                              child: Text("认输", style: TextStyle(color: Colors.white)),
+                            ),
+
+                            SizedBox(width: 20.0),
+                            TextButton(
+                              onPressed: onGiveUp,
+                              style: ButtonStyle(
+                                backgroundColor: WidgetStateProperty.all(Colors.blueGrey),
+                              ),
+                              child: Text("申请数子", style: TextStyle(color: Colors.white)),
+                            ),
+
+                            SizedBox(width: 20.0),
+                            TextButton(
+                              onPressed: onGiveUp,
+                              style: ButtonStyle(
+                                backgroundColor: WidgetStateProperty.all(Colors.blueGrey),
+                              ),
+                              child: Text("形式判断", style: TextStyle(color: Colors.white)),
+                            ),
+
+                            SizedBox(width: 20.0),
+                            TextButton(
+                              onPressed: onGiveUp,
+                              style: ButtonStyle(
+                                backgroundColor: WidgetStateProperty.all(Colors.blueGrey),
+                              ),
+                              child: Text("悔棋", style: TextStyle(color: Colors.white)),
+                            ),
+
+                            SizedBox(width: 20.0),
+                            TextButton(
+                              onPressed: onGiveUp,
+                              style: ButtonStyle(
+                                backgroundColor: WidgetStateProperty.all(Colors.blueGrey),
+                              ),
+                              child: Text("停一手", style: TextStyle(color: Colors.white)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
 
               // right

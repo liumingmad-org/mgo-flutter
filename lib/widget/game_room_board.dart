@@ -11,46 +11,41 @@ class BoardWidget extends StatelessWidget {
       context,
       listen: false,
     );
-    return Expanded(
-      flex: 65,
-      child: Container(
-        child: Stack(
-          alignment: Alignment.topLeft, // 按钮定位右上角
-          children: [
-            Image.asset(
-              'assets/images/wood.png',
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
-            ),
-            Container(
-              // alignment: Alignment.center,
-              margin: EdgeInsets.all(30.0), // 四周均设置10像素的外边距
-              child: LayoutBuilder(
-                builder: (BuildContext context, BoxConstraints constraints) {
-                  double val =
-                      constraints.maxHeight > constraints.maxWidth
-                          ? constraints.maxWidth
-                          : constraints.maxHeight;
-                  return GestureDetector(
-                    onTapDown: (TapDownDetails details) {
-                      provider.onTapDown(
-                        val,
-                        details.localPosition.dx,
-                        details.localPosition.dy,
-                      );
-                    },
-                    child: CustomPaint(
-                      size: Size(val, val),
-                      painter: CirclePainter(context),
-                    ),
+    return Stack(
+      alignment: Alignment.topLeft, // 按钮定位右上角
+      children: [
+        Image.asset(
+          'assets/images/wood.png',
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+        ),
+        Container(
+          // alignment: Alignment.center,
+          margin: EdgeInsets.all(30.0), // 四周均设置10像素的外边距
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              double val =
+                  constraints.maxHeight > constraints.maxWidth
+                      ? constraints.maxWidth
+                      : constraints.maxHeight;
+              return GestureDetector(
+                onTapDown: (TapDownDetails details) {
+                  provider.onTapDown(
+                    val,
+                    details.localPosition.dx,
+                    details.localPosition.dy,
                   );
                 },
-              ),
-            ),
-          ],
+                child: CustomPaint(
+                  size: Size(val, val),
+                  painter: CirclePainter(context),
+                ),
+              );
+            },
+          ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -156,8 +151,7 @@ class CirclePainter extends CustomPainter {
     }
   }
 
-  void drawFouce(Canvas canvas, Size size) {
-  }
+  void drawFouce(Canvas canvas, Size size) {}
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -170,5 +164,5 @@ class CirclePainter extends CustomPainter {
   @override
   bool shouldRepaint(CirclePainter oldDelegate) {
     return false;
-  } 
+  }
 }
