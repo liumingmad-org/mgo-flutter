@@ -164,4 +164,16 @@ class TCPService {
     });
     return await completer.future;
   } 
+
+  // 认输
+   Future<TCPResponse> gaveUp(
+    TCPRequest<MoveRequest> request,
+  ) async {
+    Completer<TCPResponse> completer = Completer();
+    _client.send('move', jsonEncode(request), (json) {
+      TCPResponse response = TCPResponse.fromJson(json, null);
+      completer.complete(response);
+    });
+    return await completer.future;
+  } 
 }

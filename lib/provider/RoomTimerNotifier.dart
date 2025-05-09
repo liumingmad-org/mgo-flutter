@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:mgo_client/tcp/models/clock_tick_message.dart';
 import 'package:mgo_client/tcp/models/player.dart';
 import 'package:mgo_client/tcp/models/room.dart';
 import 'package:mgo_client/tcp/models/stone.dart';
@@ -87,11 +88,17 @@ class RoomTimerNotifier with ChangeNotifier {
             stopTimer();
           }
         },
+
+        onClockTick: (data) {
+          if (data.room_id == room.id) {
+            syncTimer(data);
+          }
+        },
       ),
     );
 
     notifyListeners();
-    startTimer();
+    // startTimer();
   }
 
   @override
@@ -100,16 +107,31 @@ class RoomTimerNotifier with ChangeNotifier {
     super.dispose();
   }
 
-  void startTimer() {
-    _timer?.cancel();
-    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
+    void syncTimer(ClockTickMessage data) {
+      _blackTimeText.preTime = data.b_clock.preTime;
+      _blackTimeText.readSecondCount = data.b_clock.readSecondCount;
+      _blackTimeText.moveTime = data.b_clock.moveTime;
+
+      _whiteTimeText.preTime = data.w_clock.preTime;
+      _whiteTimeText.readSecondCount = data.w_clock.readSecondCount;
+      _whiteTimeText.moveTime = data.w_clock.moveTime;
+
+      notifyListeners();
+  }
+
+  void updateTimer() {
       if (_waittingMoveColor == 'B') {
         _blackTimeText.subOneSecond();
       } else if (_waittingMoveColor == 'W') {
         _whiteTimeText.subOneSecond();
       }
-
       notifyListeners();
+  }
+
+  void startTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
+      updateTimer();
     });
   }
 
