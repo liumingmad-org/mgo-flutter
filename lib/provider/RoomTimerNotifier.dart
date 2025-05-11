@@ -26,6 +26,8 @@ class RoomTimerNotifier with ChangeNotifier {
   String get whiteName => _whiteName;
 
   Timer? _timer;
+  bool _disposed = false;
+  PushMessageListener? _pushMessageListener;
 
   // 剩余时间
   late TimerText _blackTimeText;
@@ -68,33 +70,34 @@ class RoomTimerNotifier with ChangeNotifier {
       moveTime: room.moveTime,
     );
 
+    _pushMessageListener = PushMessageListener(
+      onMove: (moveData) {
+        if (moveData.room_id == room.id) {
+          Stone stone = moveData.stone;
+          if (stone.color == 'B') {
+            _waittingMoveColor = 'W';
+          } else if (stone.color == 'W') {
+            _waittingMoveColor = 'B';
+          } else {
+            _waittingMoveColor = 'X';
+          }
+        }
+      },
+
+      onMoveTimeout: (data) {
+        if (data.room_id == room.id) {
+          stopTimer();
+        }
+      },
+
+      onClockTick: (data) {
+        if (data.room_id == room.id) {
+          syncTimer(data);
+        }
+      },
+    );
     TCPService().getServerPushHandler().addMessageListener(
-      PushMessageListener(
-        onMove: (moveData) {
-          if (moveData.room_id == room.id) {
-            Stone stone = moveData.stone;
-            if (stone.color == 'B') {
-              _waittingMoveColor = 'W';
-            } else if (stone.color == 'W') {
-              _waittingMoveColor = 'B';
-            } else {
-              _waittingMoveColor = 'X';
-            }
-          }
-        },
-
-        onMoveTimeout: (data) {
-          if (data.room_id == room.id) {
-            stopTimer();
-          }
-        },
-
-        onClockTick: (data) {
-          if (data.room_id == room.id) {
-            syncTimer(data);
-          }
-        },
-      ),
+      _pushMessageListener!,
     );
 
     notifyListeners();
@@ -103,29 +106,33 @@ class RoomTimerNotifier with ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _timer?.cancel();
+    TCPService().getServerPushHandler().removeMessageListener(
+      _pushMessageListener!,
+    );
     super.dispose();
   }
 
-    void syncTimer(ClockTickMessage data) {
-      _blackTimeText.preTime = data.b_clock.preTime;
-      _blackTimeText.readSecondCount = data.b_clock.readSecondCount;
-      _blackTimeText.moveTime = data.b_clock.moveTime;
+  void syncTimer(ClockTickMessage data) {
+    _blackTimeText.preTime = data.b_clock.preTime;
+    _blackTimeText.readSecondCount = data.b_clock.readSecondCount;
+    _blackTimeText.moveTime = data.b_clock.moveTime;
 
-      _whiteTimeText.preTime = data.w_clock.preTime;
-      _whiteTimeText.readSecondCount = data.w_clock.readSecondCount;
-      _whiteTimeText.moveTime = data.w_clock.moveTime;
+    _whiteTimeText.preTime = data.w_clock.preTime;
+    _whiteTimeText.readSecondCount = data.w_clock.readSecondCount;
+    _whiteTimeText.moveTime = data.w_clock.moveTime;
 
-      notifyListeners();
+    notifyListeners();
   }
 
   void updateTimer() {
-      if (_waittingMoveColor == 'B') {
-        _blackTimeText.subOneSecond();
-      } else if (_waittingMoveColor == 'W') {
-        _whiteTimeText.subOneSecond();
-      }
-      notifyListeners();
+    if (_waittingMoveColor == 'B') {
+      _blackTimeText.subOneSecond();
+    } else if (_waittingMoveColor == 'W') {
+      _whiteTimeText.subOneSecond();
+    }
+    notifyListeners();
   }
 
   void startTimer() {

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
+import 'dart:developer' as developer;
 import 'dart:io';
 
 import 'package:mgo_client/tcp/mgo_client.dart';
@@ -8,6 +9,7 @@ import 'package:mgo_client/tcp/models/enter_room_request.dart';
 import 'package:mgo_client/tcp/models/exit_room_request.dart';
 import 'package:mgo_client/tcp/models/game_match_request.dart';
 import 'package:mgo_client/tcp/models/game_match_response.dart';
+import 'package:mgo_client/tcp/models/gave_up_request.dart';
 import 'package:mgo_client/tcp/models/get_room_info_resquest.dart';
 import 'package:mgo_client/tcp/models/move_request.dart';
 import 'package:mgo_client/tcp/models/room.dart';
@@ -26,34 +28,38 @@ class TCPService {
   factory TCPService() => _instance;
 
   TCPService._internal() {
-    _client = MgoClient();
+    _client = MgoClient(host: Global.getHost(), port: 9001);
   }
 
   ServerPushHandler getServerPushHandler() {
     return _client.getServerPushHandler();
   }
 
-  Future init() async {
-    if (_client.isConnected()) return;
+  bool isConnected() {
+    return _client.isConnected();
+  }
 
-    await _client
-        .connect(Global.getHost(), 9001)
-        .then((success) {
-          log("connect: $success");
-        })
-        .then((success) {
-          return TCPService().signIn(
-            TCPRequest<SignInResquest>(
-              action: 'sign_in',
-              data: SignInResquest(token: Global.token),
-            ),
-          );
-        })
-        .then((response) {
-          log("tcp_service sign_in response=${response.message}");
-          // save tcp token
-          LocalStorage.saveTCPToken(response.data!.token);
-        });
+  Future<bool> init() async {
+    bool success = await _client.connect();
+    if (!success) {
+      return false;
+    }
+
+   TCPResponse<SignInResponse> response = await TCPService().signIn(
+      TCPRequest<SignInResquest>(
+        action: 'sign_in',
+        token: Global.tcpToken, // 服务器优先检查这个, 如果没有，再检查http的token
+        data: SignInResquest(token: Global.token),
+      ),
+    );
+
+    // save tcp token
+    if (response.code != 200) {
+      return false;
+    }
+
+    LocalStorage.saveTCPToken(response.data!.token);
+    return true;
   }
 
   // 登录, 使用http服务的token，交换tcp服务的token
@@ -92,15 +98,10 @@ class TCPService {
 
   // 退出room
   // exit_room
-  Future<TCPResponse> exitRoom(
-    TCPRequest<ExitRoomRequest> request,
-  ) async {
+  Future<TCPResponse> exitRoom(TCPRequest<ExitRoomRequest> request) async {
     Completer<TCPResponse> completer = Completer();
     _client.send('exit_room', jsonEncode(request), (json) {
-      TCPResponse response = TCPResponse.fromJson(
-        json,
-        null
-      );
+      TCPResponse response = TCPResponse.fromJson(json, null);
       completer.complete(response);
     });
     return await completer.future;
@@ -128,11 +129,10 @@ class TCPService {
   ) async {
     Completer<TCPResponse<Room>> completer = Completer();
     _client.send('get_room_info', jsonEncode(request), (json) {
-      TCPResponse<Room> response =
-          TCPResponse<Room>.fromJson(
-            json,
-            (json) => Room.fromJson(json),
-          );
+      TCPResponse<Room> response = TCPResponse<Room>.fromJson(
+        json,
+        (json) => Room.fromJson(json),
+      );
       completer.complete(response);
     });
     return await completer.future;
@@ -154,26 +154,22 @@ class TCPService {
   }
 
   // 落子
-   Future<TCPResponse> postMove(
-    TCPRequest<MoveRequest> request,
-  ) async {
+  Future<TCPResponse> postMove(TCPRequest<MoveRequest> request) async {
     Completer<TCPResponse> completer = Completer();
     _client.send('move', jsonEncode(request), (json) {
       TCPResponse response = TCPResponse.fromJson(json, null);
       completer.complete(response);
     });
     return await completer.future;
-  } 
+  }
 
   // 认输
-   Future<TCPResponse> gaveUp(
-    TCPRequest<MoveRequest> request,
-  ) async {
+  Future<TCPResponse> postGaveUp(TCPRequest<GaveUpRequest> request) async {
     Completer<TCPResponse> completer = Completer();
-    _client.send('move', jsonEncode(request), (json) {
+    _client.send('gave_up', jsonEncode(request), (json) {
       TCPResponse response = TCPResponse.fromJson(json, null);
       completer.complete(response);
     });
     return await completer.future;
-  } 
+  }
 }

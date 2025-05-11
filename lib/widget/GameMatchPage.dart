@@ -37,7 +37,7 @@ class _GameMatchPageState extends State<GameMatchPage> {
           MaterialPageRoute(
             builder: (context) => RoomPage(),
             settings: RouteSettings(
-              arguments: {'room_id': data.room.id, 'guest': true},
+              arguments: {'room_id': data.room.id, 'guest': false},
             ),
           ),
         );
@@ -111,16 +111,6 @@ class _GameMatchPageState extends State<GameMatchPage> {
                     }, // 隐藏对话框[2](@ref)
                     child: const Text('取消'),
                   ),
-                  // TextButton(
-                  //   onPressed: () {
-                  //     // 执行操作后关闭对话框
-                  //     Navigator.pop(context);
-                  //     ScaffoldMessenger.of(context).showSnackBar(
-                  //       const SnackBar(content: Text('操作已执行'))
-                  //     );
-                  //   },
-                  //   child: const Text('确定'),
-                  // ),
                 ],
               );
             },

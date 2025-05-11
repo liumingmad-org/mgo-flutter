@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:mgo_client/tcp/tcp_service.dart';
 import 'package:mgo_client/utils/Global.dart';
+import 'package:mgo_client/widget/child/ToastUtils.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -17,12 +18,14 @@ class _SplashScreenState extends State<SplashScreen> {
   int _countdown = 3; // 倒计时秒数
 
   @override
-  void initState() {
+ void initState() {
     super.initState();
 
-    service.init();
-
-    // 启动倒计时
+    service.init().then((success) {
+      if (success) {
+        _navigateToHome();
+      }
+    });
     _startTimer();
   }
 
@@ -37,6 +40,12 @@ class _SplashScreenState extends State<SplashScreen> {
 
   void _navigateToHome() {
     _timer?.cancel(); // 取消定时器
+
+    if (!service.isConnected()) {
+      ToastUtils.showMacOSToast(context, "服务器连接失败");
+      return;
+    }
+
     log("splash screen token=${Global.token}");
     if (Global.isLogin() && Global.isTCPLogin()) {
       Navigator.pushReplacementNamed(context, '/home'); // 替换为主页路由
