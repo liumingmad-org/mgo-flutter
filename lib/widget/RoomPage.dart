@@ -147,7 +147,7 @@ class _RoomPageState extends State<RoomPage> {
                         flex: 2,
                         child: ChangeNotifierProvider(
                           create:
-                              (_) => RoomChatNotifier(context, snapshot.data!),
+                              (_) => RoomChatNotifier(context, snapshot.data!)..fetchData(),
                           child: GameRoomChatWidget(),
                         ),
                       ),
