@@ -169,7 +169,7 @@ class RoomBoardNotifier with ChangeNotifier {
         .postMove(
           TCPRequest<MoveRequest>(
             action: 'move',
-            token: Global.tcpToken,
+            // token: Global.tcpToken,
             data: MoveRequest(
               room_id: _room.id,
               stone: Stone(x: x, y: y, color: _selfColor),

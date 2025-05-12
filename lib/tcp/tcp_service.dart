@@ -48,8 +48,10 @@ class TCPService {
    TCPResponse<SignInResponse> response = await TCPService().signIn(
       TCPRequest<SignInResquest>(
         action: 'sign_in',
-        token: Global.tcpToken, // 服务器优先检查这个, 如果没有，再检查http的token
-        data: SignInResquest(token: Global.token),
+        data: SignInResquest(
+          token: Global.token,
+          tcpToken: Global.tcpToken, // 服务器优先检查这个, 如果没有，再检查http的token
+        ),
       ),
     );
 

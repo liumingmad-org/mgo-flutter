@@ -1,11 +1,11 @@
 class TCPRequest<T> {
   final String action;
-  final String? token;
+  // final String? token;
   final T? data;
 
   TCPRequest({
     required this.action,
-    this.token,
+    // this.token,
     this.data,
   });
 
@@ -16,7 +16,7 @@ class TCPRequest<T> {
   ) {
     return TCPRequest(
       action: json['action'] as String,
-      token: json['token'] as String?,
+      // token: json['token'] as String?,
       data: json['data'] != null && fromJsonT != null 
           ? fromJsonT(json['data']) 
           : json['data'] as T?, // 若未提供转换函数，直接赋值（适用于基本类型）
@@ -27,7 +27,7 @@ class TCPRequest<T> {
   Map<String, dynamic> toJson([Object? Function(T)? toJsonT]) {
     return {
       'action': action,
-      'token': token ?? '',
+      // 'token': token ?? '',
       'data': data != null 
           ? (toJsonT != null ? toJsonT(data!) : data) // 优先使用转换函数
           : '',

@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 import 'package:mgo_client/provider/RoomBoardBottomBarNotifier.dart';
 import 'package:mgo_client/provider/RoomBoardNotifier.dart';
+import 'package:mgo_client/provider/RoomChatNotifier.dart';
 import 'package:mgo_client/provider/RoomTimerNotifier.dart';
 import 'package:mgo_client/tcp/models/exit_room_request.dart';
 import 'package:mgo_client/tcp/models/get_room_info_resquest.dart';
@@ -36,7 +37,7 @@ class _RoomPageState extends State<RoomPage> {
     final response = await TCPService().getRoomInfo(
       TCPRequest(
         action: 'get_room_info',
-        token: Global.tcpToken,
+        // token: Global.tcpToken,
         data: GetRoomInfoResquest(room_id: roomId),
       ),
     );
@@ -52,7 +53,7 @@ class _RoomPageState extends State<RoomPage> {
         .exitRoom(
           TCPRequest(
             action: 'exit_room',
-            token: Global.tcpToken,
+            // token: Global.tcpToken,
             data: ExitRoomRequest(room_id: roomId),
           ),
         )
@@ -142,7 +143,14 @@ class _RoomPageState extends State<RoomPage> {
                         color: Colors.grey, // 分隔线颜色
                       ),
                       // chat message
-                      Expanded(flex: 1, child: GameRoomChatWidget()),
+                      Expanded(
+                        flex: 2,
+                        child: ChangeNotifierProvider(
+                          create:
+                              (_) => RoomChatNotifier(context, snapshot.data!),
+                          child: GameRoomChatWidget(),
+                        ),
+                      ),
                     ],
                   ),
                 ),

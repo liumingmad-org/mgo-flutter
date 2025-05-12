@@ -63,7 +63,7 @@ class _GameMatchPageState extends State<GameMatchPage> {
         .sendGameMatch(
           TCPRequest<GameMatchRequest>(
             action: 'match_player',
-            token: Global.tcpToken,
+            // token: Global.tcpToken,
             data: GameMatchRequest(
               level: 2,
               preTime: 10 * 60,

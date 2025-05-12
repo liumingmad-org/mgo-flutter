@@ -17,7 +17,10 @@ class RoomListPage extends StatelessWidget {
   Future<List<Room>> fetchRoomList() async {
     final response = await TCPService()
         .getRoomList(
-          TCPRequest(action: 'get_room_list', token: Global.tcpToken),
+          TCPRequest(
+            action: 'get_room_list',
+            // token: Global.tcpToken
+          ),
         )
         .then((response) {
           log(response.message);
@@ -32,7 +35,7 @@ class RoomListPage extends StatelessWidget {
         .enterRoom(
           TCPRequest(
             action: 'enter_room',
-            token: Global.tcpToken,
+            // token: Global.tcpToken,
             data: EnterRoomRequest(room_id: room.id),
           ),
         )

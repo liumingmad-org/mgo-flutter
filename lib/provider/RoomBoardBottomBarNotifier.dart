@@ -122,7 +122,7 @@ class RoomBoardBottomBarNotifier with ChangeNotifier {
         .postGaveUp(
           TCPRequest<GaveUpRequest>(
             action: 'gave_up',
-            token: Global.tcpToken,
+            // token: Global.tcpToken,
             data: GaveUpRequest(room_id: _room.id),
           ),
         )
