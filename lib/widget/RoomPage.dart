@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:mgo_client/provider/RoomBoardBottomBarNotifier.dart';
 import 'package:mgo_client/provider/RoomBoardNotifier.dart';
 import 'package:mgo_client/provider/RoomChatNotifier.dart';
+import 'package:mgo_client/provider/RoomGuestNotifier.dart';
 import 'package:mgo_client/provider/RoomTimerNotifier.dart';
 import 'package:mgo_client/tcp/models/exit_room_request.dart';
 import 'package:mgo_client/tcp/models/get_room_info_resquest.dart';
@@ -15,6 +16,7 @@ import 'package:mgo_client/widget/child/ToastUtils.dart';
 import 'package:mgo_client/widget/game_room_board.dart';
 import 'package:mgo_client/widget/game_room_board_bottom_bar.dart';
 import 'package:mgo_client/widget/game_room_chat.dart';
+import 'package:mgo_client/widget/game_room_guests.dart';
 import 'package:mgo_client/widget/game_room_player_info.dart';
 import 'package:provider/provider.dart';
 
@@ -61,8 +63,6 @@ class _RoomPageState extends State<RoomPage> {
           developer.log("exit room: ${resp.message}");
         });
   }
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +111,10 @@ class _RoomPageState extends State<RoomPage> {
                         flex: 1,
                         child: ChangeNotifierProvider(
                           create:
-                              (_) => RoomBoardBottomBarNotifier(context, snapshot.data!),
+                              (_) => RoomBoardBottomBarNotifier(
+                                context,
+                                snapshot.data!,
+                              ),
                           child: BoardBottomBarWidget(),
                         ),
                       ),
@@ -128,7 +131,7 @@ class _RoomPageState extends State<RoomPage> {
                     children: [
                       // player avatar, timer
                       Expanded(
-                        flex: 1,
+                        flex: 20,
                         child: ChangeNotifierProvider(
                           create:
                               (_) => RoomTimerNotifier(context, snapshot.data!),
@@ -142,12 +145,30 @@ class _RoomPageState extends State<RoomPage> {
                         endIndent: 20, // 右侧缩进
                         color: Colors.grey, // 分隔线颜色
                       ),
-                      // chat message
                       Expanded(
-                        flex: 2,
+                        flex: 30,
                         child: ChangeNotifierProvider(
                           create:
-                              (_) => RoomChatNotifier(context, snapshot.data!)..initData(),
+                              (_) =>
+                                  RoomGuestNotifier(context, snapshot.data!),
+                          child: GameRoomGuestWidget(),
+                        ),
+                      ),
+                      Divider(
+                        height: 20, // 分隔线的总高度，包括上下间距
+                        thickness: 2, // 分隔线的厚度
+                        indent: 20, // 左侧缩进
+                        endIndent: 20, // 右侧缩进
+                        color: Colors.grey, // 分隔线颜色
+                      ),
+                      // chat message
+                      Expanded(
+                        flex: 50,
+                        child: ChangeNotifierProvider(
+                          create:
+                              (_) =>
+                                  RoomChatNotifier(context, snapshot.data!)
+                                    ..initData(),
                           child: GameRoomChatWidget(),
                         ),
                       ),
