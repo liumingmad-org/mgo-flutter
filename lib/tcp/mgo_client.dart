@@ -60,7 +60,7 @@ class MgoClient {
       _socket = await Socket.connect(host, port, timeout: Duration(seconds: 5));
       _state = MgoClientState.CONNECTED;
       developer.log('连接成功: $host:$port');
-      _reconnectCount = 0;
+      // _reconnectCount = 0;
 
       _socket!.listen(
         _onData,
