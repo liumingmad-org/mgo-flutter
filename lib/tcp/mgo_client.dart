@@ -7,13 +7,24 @@ import 'dart:typed_data';
 import 'package:mgo_client/tcp/protocol_parser.dart';
 import 'package:mgo_client/tcp/server_push_handler.dart';
 
+class MgoClientState {
+  static const DISCONNECTED = 0;
+  static const CONNECTING = 1;
+  static const CONNECTED = 2;
+  static const CLOSED = 3;
+}
+
 class MgoClient {
   final String host;
   final int port;
   Socket? _socket;
-  bool _connected = false;
-  Timer? _reconnectTimer;
+  
+  int _state = MgoClientState.DISCONNECTED;
 
+  Timer? _reconnectTimer;
+  int _reconnectCount = 0;
+
+  int _lastSendTime = 0;
   Timer? _heartbeatTimer;
 
   final ProtocolParser _parser = ProtocolParser();
@@ -27,17 +38,29 @@ class MgoClient {
   int _requestId = 0;
   final Map<int, Function(dynamic)> _callbacks = {};
 
+  Function()? _onConnected;
+  void setOnConnectedListener(Function() onConnected) {
+    _onConnected = onConnected;
+  }
+
   bool isConnected() {
-    return _connected;
+    return _state == MgoClientState.CONNECTED;
   }
 
   MgoClient({required this.host, required this.port});
 
   Future<bool> connect() async {
+    if (_state != MgoClientState.DISCONNECTED) {
+      return true;
+    }
+
+    developer.log("------------------");
     try {
+      _state = MgoClientState.CONNECTING;
       _socket = await Socket.connect(host, port, timeout: Duration(seconds: 5));
-      _connected = true;
+      _state = MgoClientState.CONNECTED;
       developer.log('连接成功: $host:$port');
+      _reconnectCount = 0;
 
       _socket!.listen(
         _onData,
@@ -51,11 +74,14 @@ class MgoClient {
         sendHeartbeat();
       });
 
+      _onConnected?.call();
+
     } catch (e) {
       developer.log('连接失败: $e');
+      _state = MgoClientState.DISCONNECTED;
       _scheduleReconnect();
     }
-    return _connected;
+    return isConnected();
   }
 
   void _onData(List<int> data) {
@@ -119,22 +145,28 @@ class MgoClient {
   void _onDisconnected() {
     developer.log('连接断开');
     _heartbeatTimer?.cancel();
-    _connected = false;
+    _state = MgoClientState.DISCONNECTED;
     _scheduleReconnect();
   }
 
   void _onError(error) {
     developer.log('连接错误: $error');
     _heartbeatTimer?.cancel();
-    _connected = false;
+    _state = MgoClientState.DISCONNECTED;
     _scheduleReconnect();
   }
 
   void _scheduleReconnect() {
+    if (_reconnectCount > 3) {
+      developer.log('重连次数过多，停止重连');
+      return;
+    }
+
     if (_reconnectTimer == null || !_reconnectTimer!.isActive) {
       developer.log('准备重连...');
       _reconnectTimer = Timer(Duration(seconds: 3), () {
         connect();
+        _reconnectCount++;
       });
     }
   }
@@ -144,10 +176,16 @@ class MgoClient {
   }
 
   void sendHeartbeat() {
+    // 如果最近30秒内，发消息了，就发心跳包
+    if (DateTime.now().millisecondsSinceEpoch - _lastSendTime < 20000) {
+      return;
+    }
     writeToServer(COMMAND_HEART, '', 'ping', (data) {});
   }
 
   void writeToServer(int command, String action, String json, Function(dynamic) onResponse) {
+    _lastSendTime = DateTime.now().millisecondsSinceEpoch;
+
     _requestId++;
     _callbacks[_requestId] = onResponse;
 
@@ -173,10 +211,10 @@ class MgoClient {
   }
 
   void close() {
-     _heartbeatTimer?.cancel();
+    _heartbeatTimer?.cancel();
     _socket?.destroy();
+    _state = MgoClientState.CLOSED;
     _socket = null;
-    _connected = false;
     _reconnectTimer?.cancel();
     developer.log('连接已关闭');
   }

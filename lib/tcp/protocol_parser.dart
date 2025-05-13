@@ -3,7 +3,7 @@
 const int HEADER_SIZE = 13;
 const String MAGIC_NUMBER = "MOGO";
 
-const int HEART_BEAT_INTERVAL = 25 * 1000;
+const int HEART_BEAT_INTERVAL = 5 * 1000;
 const int COMMAND_HEART     =   0;
 const int COMMAND_AUTH      =   1;
 const int COMMAND_MOVE      =   2;

@@ -31,6 +31,7 @@ class TCPService {
 
   TCPService._internal() {
     _client = MgoClient(host: Global.getHost(), port: 9001);
+    _client.setOnConnectedListener(() => doSignIn());
   }
 
   ServerPushHandler getServerPushHandler() {
@@ -42,12 +43,19 @@ class TCPService {
   }
 
   Future<bool> init() async {
-    bool success = await _client.connect();
-    if (!success) {
+    return await _client.connect();
+  }
+
+  void uninit() {
+    _client.close();
+  }
+
+  Future<bool> doSignIn() async {
+    if (Global.token.isEmpty && Global.tcpToken.isEmpty) {
       return false;
     }
 
-   TCPResponse<SignInResponse> response = await TCPService().signIn(
+    TCPResponse<SignInResponse> response = await TCPService().signIn(
       TCPRequest<SignInResquest>(
         action: 'sign_in',
         data: SignInResquest(
@@ -178,13 +186,18 @@ class TCPService {
   }
 
   // 获取聊天列表
-  Future<TCPResponse<List<ChatMessage>>> getChatList(TCPRequest<ChatMessageRequest> request) async {
+  Future<TCPResponse<List<ChatMessage>>> getChatList(
+    TCPRequest<ChatMessageRequest> request,
+  ) async {
     Completer<TCPResponse<List<ChatMessage>>> completer = Completer();
     _client.send('get_chat_list', jsonEncode(request), (json) {
-      TCPResponse<List<ChatMessage>> response = TCPResponse.fromJson(json, (list) {
+      TCPResponse<List<ChatMessage>> response = TCPResponse.fromJson(json, (
+        list,
+      ) {
         if (list is List) {
           return list
-              .map((e) => ChatMessage.fromJson(e as Map<String, dynamic>)).toList();
+              .map((e) => ChatMessage.fromJson(e as Map<String, dynamic>))
+              .toList();
         }
         return [];
       });

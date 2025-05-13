@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:mgo_client/tcp/tcp_service.dart';
 import 'package:mgo_client/widget/RoomPage.dart';
 import 'package:mgo_client/widget/ProfilePage.dart';
 import 'package:mgo_client/widget/SignInPage.dart';
@@ -15,8 +16,8 @@ class MgoApp extends StatefulWidget {
   State<MgoApp> createState() => _MgoAppState();
 }
 
-class _MgoAppState extends State<MgoApp> {
-  bool isLogin = false;
+class _MgoAppState extends State<MgoApp> with WidgetsBindingObserver {
+TCPService tcpService = TCPService();
 
 void checkAsset() async {
   final manifest = await rootBundle.loadString('AssetManifest.json');
@@ -26,8 +27,26 @@ void checkAsset() async {
   @override
   void initState() {
     super.initState();
-
     checkAsset();
+
+    WidgetsBinding.instance.addObserver(this);
+    tcpService.init();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    tcpService.uninit();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
+      tcpService.uninit();
+    } else if (state == AppLifecycleState.resumed) {
+      tcpService.init();
+    }
   }
 
   @override

@@ -21,11 +21,11 @@ class _SplashScreenState extends State<SplashScreen> {
  void initState() {
     super.initState();
 
-    service.init().then((success) {
-      if (success) {
-        _navigateToHome();
-      }
-    });
+    // service.init().then((success) {
+    //   if (success) {
+    //     _navigateToHome();
+    //   }
+    // });
     _startTimer();
   }
 
