@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import 'package:mgo_client/tcp/models/chat_message.dart';
 import 'package:mgo_client/tcp/models/clock_tick_message.dart';
 import 'package:mgo_client/tcp/models/move_message.dart';
 import 'package:mgo_client/tcp/models/move_timeout_message.dart';
@@ -13,6 +14,9 @@ class PushMessageListener {
   // room内有人落子
   final void Function(MoveData)? onMove;
 
+  // room内有人发信息
+  final void Function(ChatMessage)? onChat;
+
   // room内落子超时
   final void Function(MoveTimeoutMessage)? onMoveTimeout;
 
@@ -24,6 +28,7 @@ class PushMessageListener {
     this.onMove,
     this.onMoveTimeout,
     this.onClockTick,
+    this.onChat,
     });
 }
 
@@ -50,6 +55,10 @@ class ServerPushHandler {
       } else if (pmsg.action == 'move') {
         MoveData data = MoveData.fromJson(pmsg.data!);
         listener.onMove?.call(data);
+
+      } else if (pmsg.action == 'chat_message') {
+        ChatMessage data = ChatMessage.fromJson(pmsg.data!);
+        listener.onChat?.call(data);
 
       } else if (pmsg.action == 'move_timeout') {
         MoveTimeoutMessage data = MoveTimeoutMessage.fromJson(pmsg.data!);

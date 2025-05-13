@@ -12,6 +12,7 @@ import 'package:mgo_client/tcp/models/exit_room_request.dart';
 import 'package:mgo_client/tcp/models/game_match_request.dart';
 import 'package:mgo_client/tcp/models/game_match_response.dart';
 import 'package:mgo_client/tcp/models/gave_up_request.dart';
+import 'package:mgo_client/tcp/models/get_chat_messages_request.dart';
 import 'package:mgo_client/tcp/models/get_room_info_resquest.dart';
 import 'package:mgo_client/tcp/models/move_request.dart';
 import 'package:mgo_client/tcp/models/room.dart';
@@ -185,9 +186,19 @@ class TCPService {
     return await completer.future;
   }
 
+  // send message
+  Future<TCPResponse> sendMessage(TCPRequest<ChatMessageRequest> request) async {
+    Completer<TCPResponse> completer = Completer();
+    _client.send('chat', jsonEncode(request), (json) {
+      TCPResponse response = TCPResponse.fromJson(json, null);
+      completer.complete(response);
+    });
+    return await completer.future;
+  }
+
   // 获取聊天列表
   Future<TCPResponse<List<ChatMessage>>> getChatList(
-    TCPRequest<ChatMessageRequest> request,
+    TCPRequest<GetChatMessagesRequest> request,
   ) async {
     Completer<TCPResponse<List<ChatMessage>>> completer = Completer();
     _client.send('get_chat_list', jsonEncode(request), (json) {
