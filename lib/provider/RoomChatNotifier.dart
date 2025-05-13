@@ -27,6 +27,11 @@ class RoomChatNotifier with ChangeNotifier {
   final TextEditingController _editingController = TextEditingController();
   TextEditingController get editingController => _editingController;
 
+  final ScrollController _scrollController = ScrollController();
+  ScrollController get scrollController => _scrollController;
+  bool _shouldScrollToBottom = false;
+  bool get shouldScrollToBottom => _shouldScrollToBottom;
+
   @override
   void dispose() {
     _disposed = true;
@@ -49,6 +54,8 @@ class RoomChatNotifier with ChangeNotifier {
         if (room.id != message.room_id) return;
 
         datas.add(message);
+        _editingController.clear();
+        _shouldScrollToBottom = true;
         notifyListeners();
       },
     );
@@ -57,10 +64,19 @@ class RoomChatNotifier with ChangeNotifier {
       _pushMessageListener!,
     );
 
-    // fetchData();
   }
 
-  Future<void> fetchData() async {
+  Future<void> refresh() async {
+    _shouldScrollToBottom = false;
+    await _fetchData();
+  }
+
+  void initData() async {
+    _shouldScrollToBottom = true;
+    await _fetchData();
+  }
+
+  Future<void> _fetchData() async {
     _isLoading = true;
     notifyListeners();
 
@@ -87,8 +103,5 @@ class RoomChatNotifier with ChangeNotifier {
         ),
       ),
     );
-    if (response.code == 0) {
-      _datas.add(response.data!);
-    }
   }
 }
