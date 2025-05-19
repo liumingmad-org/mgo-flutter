@@ -42,9 +42,9 @@ class LocalStorage {
   }
 
   // 读取 Token
-  static Future<String?> getToken() async {
+  static Future<String> getToken() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('user_token');
+    return prefs.getString('user_token') ?? '';
   }
 
   // 删除 Token（退出登录）
@@ -66,9 +66,9 @@ class LocalStorage {
   }
 
     // 读取 Token
-  static Future<String?> getTCPToken() async {
+  static Future<String> getTCPToken() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('game_server_token');
+    return prefs.getString('game_server_token') ?? '';
   }
 
   // 删除 Token（退出登录）

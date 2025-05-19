@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:mgo_client/bean/user_info.dart';
+import 'package:mgo_client/tcp/JWTParser.dart';
 import 'package:mgo_client/utils/platform_utils.dart';
 import 'package:mgo_client/utils/shared_preferences.dart';
 
@@ -9,18 +10,31 @@ class Global {
   static String token = '';
   static String tcpToken = '';
 
-  static void init() {
-    LocalStorage.getMyInfo().then((value) {
-      myInfo = value;
-    });
+  static void init() async {
+    myInfo = await LocalStorage.getMyInfo();
 
-    LocalStorage.getToken().then((value) {
-      token = value ?? '';
-    });
+    token = await LocalStorage.getToken();
+    if (Global.isTokenExpired(token)) {
+      token = '';
+    }
 
-    LocalStorage.getTCPToken().then((value) {
-      tcpToken = value ?? '';
-    });
+    tcpToken = await LocalStorage.getTCPToken();
+    if (Global.isTokenExpired(tcpToken)) {
+      tcpToken = '';
+    }
+
+  }
+
+  static bool isTokenExpired(String token) {
+    JwtToken? jwtToken = JWTParser.parse(token);
+    if (jwtToken == null) {
+      return false;
+    }
+
+    // 如果没过期，且过期时间小于 10天，则 refresh_token
+    int exp = (jwtToken.payload.exp ?? 0) * 1000;
+    int now = DateTime.now().millisecondsSinceEpoch;
+    return exp < now;
   }
 
   static bool isLogin() {

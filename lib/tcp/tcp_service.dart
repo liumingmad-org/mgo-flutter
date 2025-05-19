@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'dart:developer' as developer;
 import 'dart:io';
 
+import 'package:mgo_client/tcp/JWTParser.dart';
 import 'package:mgo_client/tcp/mgo_client.dart';
 import 'package:mgo_client/tcp/models/chat_message.dart';
 import 'package:mgo_client/tcp/models/chat_message_request.dart';
@@ -52,27 +53,111 @@ class TCPService {
   }
 
   Future<bool> doSignIn() async {
-    if (Global.token.isEmpty && Global.tcpToken.isEmpty) {
+    if (Global.token.isEmpty) {
       return false;
     }
 
+    // 只要有一次和 tcp server 交互成功，服务端就会鉴权成功
+
+    // 1. 如果没tcp token或者 token 已经过期, 则尝试使用 httptoken 交换tcp token
+    if (Global.tcpToken.isEmpty) {
+      TCPResponse<SignInResponse> response = await TCPService().signIn(
+        TCPRequest<SignInResquest>(
+          action: 'sign_in',
+          data: SignInResquest(
+            token: Global.token,
+            tcpToken: Global.tcpToken, // 服务器优先检查这个, 如果没有，再检查http的token
+          ),
+        ),
+      );
+      // save tcp token
+      if (response.code == 200) {
+        LocalStorage.saveTCPToken(response.data!.token);
+        return true;
+      }
+      return false;
+    }
+
+    // 2. 检查 token 是否过期，如果快过期了，就自动刷新 token
+    if (shouldRefreshToken()) {
+      TCPResponse<SignInResponse> response = await TCPService().refreshToken(
+        TCPRequest<SignInResquest>(
+          action: 'refresh_token',
+          data: SignInResquest(
+            token: '',
+            tcpToken: Global.tcpToken, // 服务器优先检查这个, 如果没有，再检查http的token
+          ),
+        ),
+      );
+      if (response.code == 200) {
+        LocalStorage.saveTCPToken(response.data!.token);
+        return true;
+      }
+      return false;
+    }
+
+    // 3. handshake
     TCPResponse<SignInResponse> response = await TCPService().signIn(
       TCPRequest<SignInResquest>(
-        action: 'sign_in',
+        action: 'handshake',
         data: SignInResquest(
-          token: Global.token,
-          tcpToken: Global.tcpToken, // 服务器优先检查这个, 如果没有，再检查http的token
+          token: '',
+          tcpToken: Global.tcpToken,
         ),
       ),
     );
+    if (response.code == 200) {
+      developer.log(response.message);
+      return true;
+    }
+    return false;
+  }
 
-    // save tcp token
-    if (response.code != 200) {
+  bool shouldRefreshToken() {
+    JwtToken? jwtToken = JWTParser.parse(Global.tcpToken);
+    if (jwtToken == null) {
       return false;
     }
 
-    LocalStorage.saveTCPToken(response.data!.token);
-    return true;
+    // 如果没过期，且过期时间小于 10天，则 refresh_token
+    int exp = (jwtToken.payload.exp ?? 0) * 1000;
+    int now = DateTime.now().millisecondsSinceEpoch;
+
+    if (exp - now < 10 * 24 * 3600 * 1000) {
+      return true;
+    }
+    return false;
+  }
+
+  // 第一次与服务器建立连接
+  Future<TCPResponse<SignInResponse>> handshake(
+    TCPRequest<SignInResquest> request,
+  ) async {
+    Completer<TCPResponse<SignInResponse>> completer = Completer();
+    _client.send('handshake', jsonEncode(request), (json) {
+      TCPResponse<SignInResponse> response =
+          TCPResponse<SignInResponse>.fromJson(
+            json,
+            (json) => SignInResponse.fromJson(json),
+          );
+      completer.complete(response);
+    });
+    return await completer.future;
+  }
+
+  Future<TCPResponse<SignInResponse>> refreshToken(
+    TCPRequest<SignInResquest> request,
+  ) async {
+    Completer<TCPResponse<SignInResponse>> completer = Completer();
+    _client.send('refresh_token', jsonEncode(request), (json) {
+      TCPResponse<SignInResponse> response =
+          TCPResponse<SignInResponse>.fromJson(
+            json,
+            (json) => SignInResponse.fromJson(json),
+          );
+      completer.complete(response);
+    });
+    return await completer.future;
   }
 
   // 登录, 使用http服务的token，交换tcp服务的token
@@ -187,7 +272,9 @@ class TCPService {
   }
 
   // send message
-  Future<TCPResponse> sendMessage(TCPRequest<ChatMessageRequest> request) async {
+  Future<TCPResponse> sendMessage(
+    TCPRequest<ChatMessageRequest> request,
+  ) async {
     Completer<TCPResponse> completer = Completer();
     _client.send('chat', jsonEncode(request), (json) {
       TCPResponse response = TCPResponse.fromJson(json, null);

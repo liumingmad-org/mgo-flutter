@@ -18,7 +18,7 @@ class MgoClient {
   final String host;
   final int port;
   Socket? _socket;
-  
+
   int _state = MgoClientState.DISCONNECTED;
 
   Timer? _reconnectTimer;
@@ -70,12 +70,13 @@ class MgoClient {
       );
 
       // heartbeat
-      _heartbeatTimer = Timer.periodic(Duration(seconds: HEART_BEAT_INTERVAL), (timer) {
+      _heartbeatTimer = Timer.periodic(Duration(seconds: HEART_BEAT_INTERVAL), (
+        timer,
+      ) {
         sendHeartbeat();
       });
 
       _onConnected?.call();
-
     } catch (e) {
       developer.log('连接失败: $e');
       _state = MgoClientState.DISCONNECTED;
@@ -85,61 +86,56 @@ class MgoClient {
   }
 
   void _onData(List<int> data) {
-        _buffer.addAll(data);
+    _buffer.addAll(data);
 
-        while (_buffer.length >= HEADER_SIZE) {
-          int len = _parser.existOneProtocol(_buffer);
-          if (len <= 0) {
-            break;
+    while (_buffer.length >= HEADER_SIZE) {
+      int len = _parser.existOneProtocol(_buffer);
+      if (len <= 0) {
+        break;
+      }
+
+      ProtocolHeader? header = _parser.parseHeader(_buffer, len);
+      if (header != null) {
+        if (header.command == COMMAND_HEART) {
+          List<int> respData = _buffer.sublist(
+            HEADER_SIZE,
+            HEADER_SIZE + header.dataLength,
+          );
+          final str = utf8.decode(respData);
+          developer.log("server: $str");
+        } else if (header.command == COMMAND_AUTH) {
+        } else if (header.command == COMMAND_QUERY) {
+        } else if (header.command == COMMAND_BUSSNESS) {
+          List<int> respData = _buffer.sublist(
+            HEADER_SIZE,
+            HEADER_SIZE + header.dataLength,
+          );
+          final jsonStr = utf8.decode(respData);
+          developer.log("${header.serialNumber} $jsonStr");
+          final json = jsonDecode(jsonStr);
+
+          int requestId = header.serialNumber;
+          if (_callbacks.containsKey(requestId)) {
+            _callbacks[requestId]?.call(json);
+            _callbacks.remove(requestId);
           }
+        } else if (header.command == COMMAND_SERVER_PUSH) {
+          List<int> respData = _buffer.sublist(
+            HEADER_SIZE,
+            HEADER_SIZE + header.dataLength,
+          );
+          final jsonStr = utf8.decode(respData);
+          developer.log("server push: ${header.serialNumber} $jsonStr");
 
-          ProtocolHeader? header = _parser.parseHeader(_buffer, len);
-          if (header != null) {
-            if (header.command == COMMAND_HEART) {
-              List<int> respData = _buffer.sublist(
-                HEADER_SIZE,
-                HEADER_SIZE + header.dataLength,
-              );
-              final str = utf8.decode(respData);
-              developer.log("server: $str");
-
-            } else if (header.command == COMMAND_AUTH) {
-
-            } else if (header.command == COMMAND_QUERY) {
-
-            } else if (header.command == COMMAND_BUSSNESS) {
-              List<int> respData = _buffer.sublist(
-                HEADER_SIZE,
-                HEADER_SIZE + header.dataLength,
-              );
-              final jsonStr = utf8.decode(respData);
-              developer.log("${header.serialNumber} $jsonStr");
-              final json = jsonDecode(jsonStr);
-
-              int requestId = header.serialNumber;
-              if (_callbacks.containsKey(requestId)) {
-                _callbacks[requestId]?.call(json);
-                _callbacks.remove(requestId);
-              }
-
-            } else if (header.command == COMMAND_SERVER_PUSH) {
-              List<int> respData = _buffer.sublist(
-                HEADER_SIZE,
-                HEADER_SIZE + header.dataLength,
-              );
-              final jsonStr = utf8.decode(respData);
-              developer.log("server push: ${header.serialNumber} $jsonStr");
-
-              final json = jsonDecode(jsonStr);
-              _serverPushHandler.run(json);
-            }
-
-            // 删除处理过的数据
-            _buffer = _buffer.sublist(HEADER_SIZE + header.dataLength);
-          }
+          final json = jsonDecode(jsonStr);
+          _serverPushHandler.run(json);
         }
-        _parser.clearInvalidData(_buffer);
 
+        // 删除处理过的数据
+        _buffer = _buffer.sublist(HEADER_SIZE + header.dataLength);
+      }
+    }
+    _parser.clearInvalidData(_buffer);
   }
 
   void _onDisconnected() {
@@ -183,7 +179,12 @@ class MgoClient {
     writeToServer(COMMAND_HEART, '', 'ping', (data) {});
   }
 
-  void writeToServer(int command, String action, String json, Function(dynamic) onResponse) {
+  void writeToServer(
+    int command,
+    String action,
+    String json,
+    Function(dynamic) onResponse,
+  ) {
     _lastSendTime = DateTime.now().millisecondsSinceEpoch;
 
     _requestId++;

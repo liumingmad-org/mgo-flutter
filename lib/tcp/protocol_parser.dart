@@ -42,10 +42,6 @@ class Protocol {
 }
 
 class ProtocolParser {
-
-
-
-
   // 检查并删除ringbuffer中无效的data
   void clearInvalidData(List<int> buf) {
     int index = 0;
