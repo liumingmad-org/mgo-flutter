@@ -40,7 +40,7 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
 
-    log("splash screen token=${Global.token}");
+    log("splash screen token=${Global.isLogin()}, tcpToken=${Global.isTCPLogin()}");
     if (Global.isLogin() && Global.isTCPLogin()) {
       Navigator.pushReplacementNamed(context, '/home'); // 替换为主页路由
     } else {

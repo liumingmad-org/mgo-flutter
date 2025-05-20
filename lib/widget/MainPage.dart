@@ -58,7 +58,7 @@ class _MyHomePageState extends State<MainPage> {
             return InkWell(
               onTap: () {
                 log('删除token');
-                LocalStorage.deleteToken();
+                LocalStorage.clearSharedPrefs();
               },
               child: Row(
                 children: [

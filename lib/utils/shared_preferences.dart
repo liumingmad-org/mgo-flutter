@@ -7,7 +7,7 @@ import 'package:mgo_client/utils/Global.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LocalStorage {
-  Future<void> clearSharedPrefs() async {
+  static Future<void> clearSharedPrefs() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear(); // 清空全部数据
   }
