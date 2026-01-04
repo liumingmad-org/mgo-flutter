@@ -12,7 +12,7 @@ class DioClient {
       ),
     );
 
-    dio.options.baseUrl = "http://${Global.getHost()}:8080";
+    dio.options.baseUrl = "http://${Global.getHost()}:8002";
 
     // 设置请求超时
     dio.options.connectTimeout = const Duration(seconds: 10);

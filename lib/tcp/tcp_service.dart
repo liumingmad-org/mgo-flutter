@@ -32,7 +32,7 @@ class TCPService {
   factory TCPService() => _instance;
 
   TCPService._internal() {
-    _client = MgoClient(host: Global.getHost(), port: 9001);
+    _client = MgoClient(host: Global.getHost(), port: 8003);
     _client.setOnConnectedListener(() => doSignIn());
   }
 

@@ -47,7 +47,8 @@ class Global {
 
   static String getHost() {
     if (getPlatformName() == 'macos') {
-      return '127.0.0.1';
+      // return '127.0.0.1';
+      return '47.120.76.73';
     } else if (getPlatformName() == 'android') {
       return '10.0.2.2';
     }
